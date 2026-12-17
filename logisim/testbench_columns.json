@@ -1,0 +1,127 @@
+{
+ "cycles": 30000,
+ "columns": [
+  {
+   "name": "cycle",
+   "nets": null
+  },
+  {
+   "name": "P",
+   "nets": [
+    "P0",
+    "P1",
+    "P2"
+   ]
+  },
+  {
+   "name": "C",
+   "nets": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+   ]
+  },
+  {
+   "name": "QW",
+   "nets": [
+    "QW0",
+    "QW1",
+    "QW2",
+    "QW3"
+   ]
+  },
+  {
+   "name": "QJ",
+   "nets": [
+    "QJ0",
+    "QJ1",
+    "QJ2",
+    "QJ3"
+   ]
+  },
+  {
+   "name": "CTRL",
+   "nets": [
+    "V",
+    "D",
+    "READY",
+    "LT",
+    "EQ",
+    "GT",
+    "EMPTY",
+    "CHANGE",
+    "GO",
+    "ACCEPT",
+    "CLR",
+    "LD_N",
+    "OVF",
+    "NBORROW",
+    "SEL_OK",
+    "RST_SYNC"
+   ]
+  },
+  {
+   "name": "QB",
+   "nets": [
+    "QB0",
+    "QB1",
+    "QB2",
+    "QB3"
+   ]
+  },
+  {
+   "name": "SYNC",
+   "nets": [
+    "S_INS",
+    "S_BUY",
+    "S_CAN",
+    "NP_INS",
+    "NP_BUY",
+    "NP_CAN"
+   ]
+  },
+  {
+   "name": "SUM",
+   "nets": [
+    "SUM0",
+    "SUM1",
+    "SUM2",
+    "SUM3"
+   ]
+  },
+  {
+   "name": "DIFF",
+   "nets": [
+    "DIFF0",
+    "DIFF1",
+    "DIFF2",
+    "DIFF3"
+   ]
+  },
+  {
+   "name": "TSEG",
+   "nets": [
+    "T_a",
+    "T_b",
+    "T_c",
+    "T_d",
+    "T_e",
+    "T_f",
+    "T_g"
+   ]
+  },
+  {
+   "name": "OSEG",
+   "nets": [
+    "O_a",
+    "O_b",
+    "O_c",
+    "O_d",
+    "O_e",
+    "O_f",
+    "O_g"
+   ]
+  }
+ ]
+}

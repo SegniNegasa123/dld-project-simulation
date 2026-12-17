@@ -1,0 +1,17 @@
+# Formal equivalence: chip-level netlist == golden specification model
+read_verilog -DFORMAL -I tb rtl/chips/hc_lib.v
+read_verilog -DFORMAL rtl/vending_structural.v
+read_verilog -DFORMAL rtl/vending_golden.v
+read_verilog -DFORMAL -I tb formal/equiv_top.v
+hierarchy -top equiv_top
+proc
+memory
+opt_clean
+flatten
+opt_clean
+async2sync
+dffunmap
+opt -fast
+stat
+# k-induction proof: reset asserted in step 1, inputs free forever after
+sat -tempinduct -prove mismatch 0 -set-at 1 RESET_N 0 -seq 1 -maxsteps 40 -show-inputs -dump_vcd sim/formal_cex.vcd

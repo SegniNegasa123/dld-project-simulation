@@ -1,1 +1,55 @@
-# dld-project-simulation
+# Automated Vending Machine Controller: chip-level simulation
+
+DLD project, Shaggar Institute of Technology, 2026. A coin-operated vending machine controller with change
+calculation, built from 20 standard 74HC chips, simulated and verified at the level of individual chip pins.
+
+**Results.** 20/20 system tests pass, 232,912 cycles in lockstep with a golden model
+(0 mismatches), formal equivalence proven, 347/347 detectable wiring faults
+caught, f_max 4.41 MHz, and the JavaScript and Logisim models match Verilog on every recorded signal.
+
+## What is here
+
+| Path | Content |
+|---|---|
+| `design/netlist.py` | **Single source of truth**: every chip, pin and net, plus the board parts. Run it for a design-rule check. |
+| `rtl/chips/hc_lib.v` | Verilog models of the 74HC chips (with datasheet delays under `+define+TIMING`) |
+| `rtl/vending_structural.v` | Generated chip-level netlist (20 chip instances) |
+| `rtl/vending_golden.v` | Independent behavioural specification |
+| `tb/tb_chips.v`, `tb/tb_system.v` | Chip unit tests; system testbench (directed, random, chaos, scoreboard, coverage) |
+| `formal/` | Yosys equivalence proof (k-induction) |
+| `logisim/vending.circ` | **Logisim Evolution 3.9 circuit**: `vending` is the interactive board, `testbench` replays the Verilog trace |
+| `web/index.html` | **Interactive simulator** (single file, open in any browser) |
+| `docs/design_report.md` | Design and verification report |
+| `docs/wiring_table.md`, `.csv` | Pin-by-pin wiring for the breadboard or a Proteus schematic, and the net list |
+| `docs/bom.csv` | Bill of materials |
+| `docs/timing_report.md`, `docs/mutation_report.md` | Static timing analysis; mutation testing |
+| `docs/waves/*.png` | Timing diagrams of the main test scenarios |
+| `run_all.sh` | Regenerates and re-verifies everything |
+
+## Run it
+
+Requirements: Python 3, Icarus Verilog, Yosys, Node.js, matplotlib; Java 17+ and the Logisim Evolution 3.9.0 jar
+for the Logisim check.
+
+```bash
+./run_all.sh            # everything (a few minutes)
+./run_all.sh --quick    # skip mutation testing and the clock sweep
+```
+
+```bash
+LOGISIM_JAR=/path/to/logisim-evolution-3.9.0-all.jar python3 scripts/logisim_check.py
+```
+
+## Use the Logisim circuit
+
+Open `logisim/vending.circ` in Logisim Evolution 3.9. The `vending` circuit is the board: poke the COIN and SEL
+input pins (the DIP switch), hold the INSERT / BUY / CANCEL buttons, and enable the clock with
+Simulate → Auto-Tick Enabled (Ctrl+K) at 4 to 16 Hz. Each chip is a real 74xx part from Logisim's TTL library,
+except the 74HC173 and 74HC4511, which are subcircuits (`HC173`, `HC4511`) drawn as 16-pin DIPs with the
+datasheet pin numbers. Every pin is labelled with its net name, matching `docs/wiring_table.md`.
+
+## Proteus
+
+Proteus design files are a proprietary format and are not generated. Draw the schematic from
+`docs/wiring_table.md`: it lists every pin of every chip with its net and the other pins on that net.
+The power-on, clock and LED/segment resistor values are in `docs/bom.csv`.
