@@ -1,0 +1,1054 @@
+{
+ "unit": 5,
+ "coins": {
+  "K5": 5,
+  "K10": 10,
+  "K20": 20
+ },
+ "products": [
+  {
+   "code": 1,
+   "name": "Water",
+   "price": 15,
+   "stock": 5
+  },
+  {
+   "code": 2,
+   "name": "Juice",
+   "price": 25,
+   "stock": 3
+  },
+  {
+   "code": 3,
+   "name": "Biscuit",
+   "price": 30,
+   "stock": 2
+  }
+ ],
+ "inputs": [
+  "CLK",
+  "RESET_N",
+  "BTN_INS",
+  "BTN_BUY",
+  "BTN_CAN",
+  "K5",
+  "K10",
+  "K20",
+  "SEL1",
+  "SEL0"
+ ],
+ "nets": [
+  "ACCEPT",
+  "B",
+  "BTN_BUY",
+  "BTN_CAN",
+  "BTN_INS",
+  "C0",
+  "C1",
+  "C2",
+  "C3",
+  "CHANGE",
+  "CLK",
+  "CLR",
+  "D",
+  "DIFF0",
+  "DIFF1",
+  "DIFF2",
+  "DIFF3",
+  "D_NEXT",
+  "EMPTY",
+  "EQ",
+  "GE",
+  "GND",
+  "GO",
+  "GT",
+  "IDLE_OK",
+  "J",
+  "K10",
+  "K20",
+  "K5",
+  "LD_N",
+  "LT",
+  "M2_N",
+  "NBORROW",
+  "NEMPTY",
+  "NOVF",
+  "NP_BUY",
+  "NP_CAN",
+  "NP_INS",
+  "OVF",
+  "O_a",
+  "O_b",
+  "O_c",
+  "O_d",
+  "O_e",
+  "O_f",
+  "O_g",
+  "P0",
+  "P1",
+  "P2",
+  "QB0",
+  "QB1",
+  "QB2",
+  "QB3",
+  "QJ0",
+  "QJ1",
+  "QJ2",
+  "QJ3",
+  "QW0",
+  "QW1",
+  "QW2",
+  "QW3",
+  "READY",
+  "RESET_N",
+  "RST_N_SYNC",
+  "RST_S1",
+  "RST_SYNC",
+  "SEL0",
+  "SEL1",
+  "SEL_OK",
+  "SL0",
+  "SL1",
+  "SUM0",
+  "SUM1",
+  "SUM2",
+  "SUM3",
+  "S_BUY",
+  "S_CAN",
+  "S_INS",
+  "TC_B",
+  "TC_J",
+  "TC_W",
+  "T_a",
+  "T_b",
+  "T_c",
+  "T_d",
+  "T_e",
+  "T_f",
+  "T_g",
+  "V",
+  "VCC",
+  "V_N",
+  "W",
+  "Y0",
+  "Y1",
+  "Y2",
+  "Y3",
+  "YB_N",
+  "YJ_N",
+  "YW_N"
+ ],
+ "types": {
+  "hc175": {
+   "part": "74HC175",
+   "desc": "Quad D flip-flop, common clock, async clear, Q and /Q",
+   "pins": 16,
+   "pinmap": {
+    "nMR": 1,
+    "Q0": 2,
+    "nQ0": 3,
+    "D0": 4,
+    "D1": 5,
+    "nQ1": 6,
+    "Q1": 7,
+    "GND": 8,
+    "CP": 9,
+    "Q2": 10,
+    "nQ2": 11,
+    "D2": 12,
+    "D3": 13,
+    "nQ3": 14,
+    "Q3": 15,
+    "VCC": 16
+   },
+   "outputs": [
+    "Q0",
+    "Q1",
+    "Q2",
+    "Q3",
+    "nQ0",
+    "nQ1",
+    "nQ2",
+    "nQ3"
+   ]
+  },
+  "hc74": {
+   "part": "74HC74",
+   "desc": "Dual D flip-flop with async set/reset",
+   "pins": 14,
+   "pinmap": {
+    "nRD_1": 1,
+    "D_1": 2,
+    "CP_1": 3,
+    "nSD_1": 4,
+    "Q_1": 5,
+    "nQ_1": 6,
+    "GND": 7,
+    "nQ_2": 8,
+    "Q_2": 9,
+    "nSD_2": 10,
+    "CP_2": 11,
+    "D_2": 12,
+    "nRD_2": 13,
+    "VCC": 14
+   },
+   "outputs": [
+    "Q_1",
+    "Q_2",
+    "nQ_1",
+    "nQ_2"
+   ]
+  },
+  "hc139": {
+   "part": "74HC139",
+   "desc": "Dual 2-to-4 line decoder, active-low outputs",
+   "pins": 16,
+   "pinmap": {
+    "nE_1": 1,
+    "A0_1": 2,
+    "A1_1": 3,
+    "nY0_1": 4,
+    "nY1_1": 5,
+    "nY2_1": 6,
+    "nY3_1": 7,
+    "GND": 8,
+    "nY3_2": 9,
+    "nY2_2": 10,
+    "nY1_2": 11,
+    "nY0_2": 12,
+    "A1_2": 13,
+    "A0_2": 14,
+    "nE_2": 15,
+    "VCC": 16
+   },
+   "outputs": [
+    "nY0_1",
+    "nY0_2",
+    "nY1_1",
+    "nY1_2",
+    "nY2_1",
+    "nY2_2",
+    "nY3_1",
+    "nY3_2"
+   ]
+  },
+  "hc283": {
+   "part": "74HC283",
+   "desc": "4-bit binary full adder with fast carry",
+   "pins": 16,
+   "pinmap": {
+    "S1": 1,
+    "B1": 2,
+    "A1": 3,
+    "S0": 4,
+    "A0": 5,
+    "B0": 6,
+    "CIN": 7,
+    "GND": 8,
+    "COUT": 9,
+    "S3": 10,
+    "B3": 11,
+    "A3": 12,
+    "S2": 13,
+    "A2": 14,
+    "B2": 15,
+    "VCC": 16
+   },
+   "outputs": [
+    "COUT",
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ]
+  },
+  "hc85": {
+   "part": "74HC85",
+   "desc": "4-bit magnitude comparator",
+   "pins": 16,
+   "pinmap": {
+    "B3": 1,
+    "IALTB": 2,
+    "IAEQB": 3,
+    "IAGTB": 4,
+    "QAGTB": 5,
+    "QAEQB": 6,
+    "QALTB": 7,
+    "GND": 8,
+    "B0": 9,
+    "A0": 10,
+    "B1": 11,
+    "A1": 12,
+    "A2": 13,
+    "B2": 14,
+    "A3": 15,
+    "VCC": 16
+   },
+   "outputs": [
+    "QAEQB",
+    "QAGTB",
+    "QALTB"
+   ]
+  },
+  "hc157": {
+   "part": "74HC157",
+   "desc": "Quad 2-input multiplexer with enable (outputs LOW when /E=1)",
+   "pins": 16,
+   "pinmap": {
+    "S": 1,
+    "I0_1": 2,
+    "I1_1": 3,
+    "Y_1": 4,
+    "I0_2": 5,
+    "I1_2": 6,
+    "Y_2": 7,
+    "GND": 8,
+    "Y_3": 9,
+    "I1_3": 10,
+    "I0_3": 11,
+    "Y_4": 12,
+    "I1_4": 13,
+    "I0_4": 14,
+    "nE": 15,
+    "VCC": 16
+   },
+   "outputs": [
+    "Y_1",
+    "Y_2",
+    "Y_3",
+    "Y_4"
+   ]
+  },
+  "hc173": {
+   "part": "74HC173",
+   "desc": "4-bit D register, load enable, async clear, 3-state",
+   "pins": 16,
+   "pinmap": {
+    "OE1": 1,
+    "OE2": 2,
+    "Q0": 3,
+    "Q1": 4,
+    "Q2": 5,
+    "Q3": 6,
+    "CP": 7,
+    "GND": 8,
+    "nE1": 9,
+    "nE2": 10,
+    "D3": 11,
+    "D2": 12,
+    "D1": 13,
+    "D0": 14,
+    "MR": 15,
+    "VCC": 16
+   },
+   "outputs": [
+    "Q0",
+    "Q1",
+    "Q2",
+    "Q3"
+   ]
+  },
+  "hc161": {
+   "part": "74HC161",
+   "desc": "4-bit sync binary counter, sync load, async clear",
+   "pins": 16,
+   "pinmap": {
+    "nMR": 1,
+    "CP": 2,
+    "D0": 3,
+    "D1": 4,
+    "D2": 5,
+    "D3": 6,
+    "CEP": 7,
+    "GND": 8,
+    "nPE": 9,
+    "CET": 10,
+    "Q3": 11,
+    "Q2": 12,
+    "Q1": 13,
+    "Q0": 14,
+    "TC": 15,
+    "VCC": 16
+   },
+   "outputs": [
+    "Q0",
+    "Q1",
+    "Q2",
+    "Q3",
+    "TC"
+   ]
+  },
+  "hc4511": {
+   "part": "74HC4511",
+   "desc": "BCD to 7-segment latch/decoder/driver",
+   "pins": 16,
+   "pinmap": {
+    "B": 1,
+    "C": 2,
+    "nLT": 3,
+    "nBL": 4,
+    "LE": 5,
+    "D": 6,
+    "A": 7,
+    "GND": 8,
+    "e": 9,
+    "d": 10,
+    "c": 11,
+    "b": 12,
+    "a": 13,
+    "g": 14,
+    "f": 15,
+    "VCC": 16
+   },
+   "outputs": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g"
+   ]
+  },
+  "hc00": {
+   "part": "74HC00",
+   "desc": "Quad 2-input NAND",
+   "pins": 14,
+   "pinmap": {
+    "A_1": 1,
+    "B_1": 2,
+    "Y_1": 3,
+    "A_2": 4,
+    "B_2": 5,
+    "Y_2": 6,
+    "GND": 7,
+    "Y_3": 8,
+    "A_3": 9,
+    "B_3": 10,
+    "Y_4": 11,
+    "A_4": 12,
+    "B_4": 13,
+    "VCC": 14
+   },
+   "outputs": [
+    "Y_1",
+    "Y_2",
+    "Y_3",
+    "Y_4"
+   ]
+  },
+  "hc04": {
+   "part": "74HC04",
+   "desc": "Hex inverter",
+   "pins": 14,
+   "pinmap": {
+    "A_1": 1,
+    "Y_1": 2,
+    "A_2": 3,
+    "Y_2": 4,
+    "A_3": 5,
+    "Y_3": 6,
+    "GND": 7,
+    "Y_4": 8,
+    "A_4": 9,
+    "Y_5": 10,
+    "A_5": 11,
+    "Y_6": 12,
+    "A_6": 13,
+    "VCC": 14
+   },
+   "outputs": [
+    "Y_1",
+    "Y_2",
+    "Y_3",
+    "Y_4",
+    "Y_5",
+    "Y_6"
+   ]
+  },
+  "hc11": {
+   "part": "74HC11",
+   "desc": "Triple 3-input AND",
+   "pins": 14,
+   "pinmap": {
+    "A_1": 1,
+    "B_1": 2,
+    "A_2": 3,
+    "B_2": 4,
+    "C_2": 5,
+    "Y_2": 6,
+    "GND": 7,
+    "Y_3": 8,
+    "A_3": 9,
+    "B_3": 10,
+    "C_3": 11,
+    "Y_1": 12,
+    "C_1": 13,
+    "VCC": 14
+   },
+   "outputs": [
+    "Y_1",
+    "Y_2",
+    "Y_3"
+   ]
+  },
+  "hc21": {
+   "part": "74HC21",
+   "desc": "Dual 4-input AND",
+   "pins": 14,
+   "pinmap": {
+    "A_1": 1,
+    "B_1": 2,
+    "C_1": 4,
+    "D_1": 5,
+    "Y_1": 6,
+    "GND": 7,
+    "Y_2": 8,
+    "A_2": 9,
+    "B_2": 10,
+    "C_2": 12,
+    "D_2": 13,
+    "VCC": 14
+   },
+   "outputs": [
+    "Y_1",
+    "Y_2"
+   ]
+  },
+  "hc27": {
+   "part": "74HC27",
+   "desc": "Triple 3-input NOR",
+   "pins": 14,
+   "pinmap": {
+    "A_1": 1,
+    "B_1": 2,
+    "A_2": 3,
+    "B_2": 4,
+    "C_2": 5,
+    "Y_2": 6,
+    "GND": 7,
+    "Y_3": 8,
+    "A_3": 9,
+    "B_3": 10,
+    "C_3": 11,
+    "Y_1": 12,
+    "C_1": 13,
+    "VCC": 14
+   },
+   "outputs": [
+    "Y_1",
+    "Y_2",
+    "Y_3"
+   ]
+  }
+ },
+ "chips": [
+  {
+   "ref": "U1",
+   "type": "hc175",
+   "block": "input",
+   "fn": "Button synchronizer (stage 1) + reset synchronizer stage 1",
+   "conns": {
+    "nMR": "RESET_N",
+    "CP": "CLK",
+    "D0": "BTN_INS",
+    "D1": "BTN_BUY",
+    "D2": "BTN_CAN",
+    "D3": "VCC",
+    "Q0": "S_INS",
+    "Q1": "S_BUY",
+    "Q2": "S_CAN",
+    "Q3": "RST_S1"
+   }
+  },
+  {
+   "ref": "U2",
+   "type": "hc175",
+   "block": "input",
+   "fn": "Edge detector (stage 2) + reset synchronizer stage 2",
+   "conns": {
+    "nMR": "RESET_N",
+    "CP": "CLK",
+    "D0": "S_INS",
+    "D1": "S_BUY",
+    "D2": "S_CAN",
+    "D3": "RST_S1",
+    "nQ0": "NP_INS",
+    "nQ1": "NP_BUY",
+    "nQ2": "NP_CAN",
+    "Q3": "RST_N_SYNC",
+    "nQ3": "RST_SYNC"
+   }
+  },
+  {
+   "ref": "U3",
+   "type": "hc74",
+   "block": "control",
+   "fn": "FSM state register: FF1 = VEND, FF2 = DONE",
+   "conns": {
+    "nRD_1": "RESET_N",
+    "nSD_1": "VCC",
+    "CP_1": "CLK",
+    "D_1": "GO",
+    "Q_1": "V",
+    "nQ_1": "V_N",
+    "nRD_2": "RESET_N",
+    "nSD_2": "VCC",
+    "CP_2": "CLK",
+    "D_2": "D_NEXT",
+    "Q_2": "D"
+   }
+  },
+  {
+   "ref": "U4",
+   "type": "hc139",
+   "block": "control",
+   "fn": "1: FSM minterm generator (m2 = D\u00b7/CLR)   2: product-select decoder",
+   "conns": {
+    "nE_1": "GND",
+    "A1_1": "D",
+    "A0_1": "CLR",
+    "nY2_1": "M2_N",
+    "nE_2": "D",
+    "A1_2": "SL1",
+    "A0_2": "SL0",
+    "nY0_2": "SEL_OK",
+    "nY1_2": "YW_N",
+    "nY2_2": "YJ_N",
+    "nY3_2": "YB_N"
+   }
+  },
+  {
+   "ref": "U5",
+   "type": "hc283",
+   "block": "datapath",
+   "fn": "Credit adder: SUM = CREDIT + COIN",
+   "conns": {
+    "A0": "C0",
+    "A1": "C1",
+    "A2": "C2",
+    "A3": "C3",
+    "B0": "K5",
+    "B1": "K10",
+    "B2": "K20",
+    "B3": "GND",
+    "CIN": "GND",
+    "S0": "SUM0",
+    "S1": "SUM1",
+    "S2": "SUM2",
+    "S3": "SUM3",
+    "COUT": "OVF"
+   }
+  },
+  {
+   "ref": "U6",
+   "type": "hc283",
+   "block": "datapath",
+   "fn": "Change subtractor: DIFF = CREDIT + (-PRICE)",
+   "conns": {
+    "A0": "C0",
+    "A1": "C1",
+    "A2": "C2",
+    "A3": "C3",
+    "B0": "P0",
+    "B1": "P2",
+    "B2": "W",
+    "B3": "SEL_OK",
+    "CIN": "GND",
+    "S0": "DIFF0",
+    "S1": "DIFF1",
+    "S2": "DIFF2",
+    "S3": "DIFF3",
+    "COUT": "NBORROW"
+   }
+  },
+  {
+   "ref": "U7",
+   "type": "hc85",
+   "block": "datapath",
+   "fn": "Payment comparator: CREDIT vs PRICE",
+   "conns": {
+    "A0": "C0",
+    "A1": "C1",
+    "A2": "C2",
+    "A3": "C3",
+    "B0": "P0",
+    "B1": "P1",
+    "B2": "P2",
+    "B3": "GND",
+    "IALTB": "GND",
+    "IAEQB": "VCC",
+    "IAGTB": "GND",
+    "QALTB": "LT",
+    "QAEQB": "EQ",
+    "QAGTB": "GT"
+   }
+  },
+  {
+   "ref": "U8",
+   "type": "hc157",
+   "block": "datapath",
+   "fn": "Register input mux: SUM / DIFF / 0 (sync clear via /E)",
+   "conns": {
+    "S": "V",
+    "nE": "CLR",
+    "I0_1": "SUM0",
+    "I1_1": "DIFF0",
+    "Y_1": "Y0",
+    "I0_2": "SUM1",
+    "I1_2": "DIFF1",
+    "Y_2": "Y1",
+    "I0_3": "SUM2",
+    "I1_3": "DIFF2",
+    "Y_3": "Y2",
+    "I0_4": "SUM3",
+    "I1_4": "DIFF3",
+    "Y_4": "Y3"
+   }
+  },
+  {
+   "ref": "U9",
+   "type": "hc173",
+   "block": "datapath",
+   "fn": "Credit / change register (accumulator)",
+   "conns": {
+    "CP": "CLK",
+    "MR": "RST_SYNC",
+    "nE1": "LD_N",
+    "nE2": "GND",
+    "OE1": "GND",
+    "OE2": "GND",
+    "D0": "Y0",
+    "D1": "Y1",
+    "D2": "Y2",
+    "D3": "Y3",
+    "Q0": "C0",
+    "Q1": "C1",
+    "Q2": "C2",
+    "Q3": "C3"
+   }
+  },
+  {
+   "ref": "U20",
+   "type": "hc173",
+   "block": "input",
+   "fn": "Selection register: freezes SEL on the BUY edge and while dispensing",
+   "conns": {
+    "CP": "CLK",
+    "MR": "RST_SYNC",
+    "nE1": "V",
+    "nE2": "GO",
+    "OE1": "GND",
+    "OE2": "GND",
+    "D0": "SEL0",
+    "D1": "SEL1",
+    "D2": "GND",
+    "D3": "GND",
+    "Q0": "SL0",
+    "Q1": "SL1"
+   }
+  },
+  {
+   "ref": "U10",
+   "type": "hc161",
+   "block": "inventory",
+   "fn": "Water inventory (holds ~stock, init 5)",
+   "conns": {
+    "CP": "CLK",
+    "nMR": "VCC",
+    "nPE": "RST_N_SYNC",
+    "CEP": "V",
+    "CET": "W",
+    "D0": "GND",
+    "D1": "VCC",
+    "D2": "GND",
+    "D3": "VCC",
+    "Q0": "QW0",
+    "Q1": "QW1",
+    "Q2": "QW2",
+    "Q3": "QW3",
+    "TC": "TC_W"
+   }
+  },
+  {
+   "ref": "U11",
+   "type": "hc161",
+   "block": "inventory",
+   "fn": "Juice inventory (holds ~stock, init 3)",
+   "conns": {
+    "CP": "CLK",
+    "nMR": "VCC",
+    "nPE": "RST_N_SYNC",
+    "CEP": "V",
+    "CET": "J",
+    "D0": "GND",
+    "D1": "GND",
+    "D2": "VCC",
+    "D3": "VCC",
+    "Q0": "QJ0",
+    "Q1": "QJ1",
+    "Q2": "QJ2",
+    "Q3": "QJ3",
+    "TC": "TC_J"
+   }
+  },
+  {
+   "ref": "U12",
+   "type": "hc161",
+   "block": "inventory",
+   "fn": "Biscuit inventory (holds ~stock, init 2)",
+   "conns": {
+    "CP": "CLK",
+    "nMR": "VCC",
+    "nPE": "RST_N_SYNC",
+    "CEP": "V",
+    "CET": "B",
+    "D0": "VCC",
+    "D1": "GND",
+    "D2": "VCC",
+    "D3": "VCC",
+    "Q0": "QB0",
+    "Q1": "QB1",
+    "Q2": "QB2",
+    "Q3": "QB3",
+    "TC": "TC_B"
+   }
+  },
+  {
+   "ref": "U13",
+   "type": "hc04",
+   "block": "glue",
+   "fn": "Inverters",
+   "conns": {
+    "A_1": "YW_N",
+    "Y_1": "W",
+    "A_2": "YJ_N",
+    "Y_2": "J",
+    "A_3": "YB_N",
+    "Y_3": "B",
+    "A_4": "LT",
+    "Y_4": "GE",
+    "A_5": "OVF",
+    "Y_5": "NOVF",
+    "A_6": "NEMPTY",
+    "Y_6": "EMPTY"
+   }
+  },
+  {
+   "ref": "U14",
+   "type": "hc00",
+   "block": "glue",
+   "fn": "Price ROM (decoder+NAND) and FSM next-state DONE",
+   "conns": {
+    "A_1": "YW_N",
+    "B_1": "YJ_N",
+    "Y_1": "P0",
+    "A_2": "YW_N",
+    "B_2": "YB_N",
+    "Y_2": "P1",
+    "A_3": "YJ_N",
+    "B_3": "YB_N",
+    "Y_3": "P2",
+    "A_4": "V_N",
+    "B_4": "M2_N",
+    "Y_4": "D_NEXT"
+   }
+  },
+  {
+   "ref": "U15",
+   "type": "hc11",
+   "block": "glue",
+   "fn": "GO, CLR, CHANGE",
+   "conns": {
+    "A_1": "READY",
+    "B_1": "S_BUY",
+    "C_1": "NP_BUY",
+    "Y_1": "GO",
+    "A_2": "S_CAN",
+    "B_2": "NP_CAN",
+    "C_2": "V_N",
+    "Y_2": "CLR",
+    "A_3": "D",
+    "B_3": "GT",
+    "C_3": "VCC",
+    "Y_3": "CHANGE"
+   }
+  },
+  {
+   "ref": "U16",
+   "type": "hc21",
+   "block": "glue",
+   "fn": "READY, ACCEPT",
+   "conns": {
+    "A_1": "IDLE_OK",
+    "B_1": "SEL_OK",
+    "C_1": "NEMPTY",
+    "D_1": "GE",
+    "Y_1": "READY",
+    "A_2": "S_INS",
+    "B_2": "NP_INS",
+    "C_2": "IDLE_OK",
+    "D_2": "NOVF",
+    "Y_2": "ACCEPT"
+   }
+  },
+  {
+   "ref": "U17",
+   "type": "hc27",
+   "block": "glue",
+   "fn": "NEMPTY, /LD, IDLE_OK",
+   "conns": {
+    "A_1": "TC_W",
+    "B_1": "TC_J",
+    "C_1": "TC_B",
+    "Y_1": "NEMPTY",
+    "A_2": "ACCEPT",
+    "B_2": "V",
+    "C_2": "CLR",
+    "Y_2": "LD_N",
+    "A_3": "V",
+    "B_3": "D",
+    "C_3": "CLR",
+    "Y_3": "IDLE_OK"
+   }
+  },
+  {
+   "ref": "U18",
+   "type": "hc4511",
+   "block": "display",
+   "fn": "Tens digit = CREDIT[3:1]  (value*5 div 10)",
+   "conns": {
+    "A": "C1",
+    "B": "C2",
+    "C": "C3",
+    "D": "GND",
+    "nLT": "VCC",
+    "nBL": "VCC",
+    "LE": "GND",
+    "a": "T_a",
+    "b": "T_b",
+    "c": "T_c",
+    "d": "T_d",
+    "e": "T_e",
+    "f": "T_f",
+    "g": "T_g"
+   }
+  },
+  {
+   "ref": "U19",
+   "type": "hc4511",
+   "block": "display",
+   "fn": "Ones digit = 5 if CREDIT[0] else 0",
+   "conns": {
+    "A": "C0",
+    "B": "GND",
+    "C": "C0",
+    "D": "GND",
+    "nLT": "VCC",
+    "nBL": "VCC",
+    "LE": "GND",
+    "a": "O_a",
+    "b": "O_b",
+    "c": "O_c",
+    "d": "O_d",
+    "e": "O_e",
+    "f": "O_f",
+    "g": "O_g"
+   }
+  }
+ ],
+ "leds": [
+  {
+   "ref": "D1",
+   "net": "READY",
+   "colour": "green",
+   "label": "READY (can buy)"
+  },
+  {
+   "ref": "D2",
+   "net": "LT",
+   "colour": "red",
+   "label": "INSUFFICIENT CREDIT"
+  },
+  {
+   "ref": "D3",
+   "net": "EMPTY",
+   "colour": "amber",
+   "label": "OUT OF STOCK"
+  },
+  {
+   "ref": "D4",
+   "net": "V",
+   "colour": "blue",
+   "label": "DISPENSE"
+  },
+  {
+   "ref": "D5",
+   "net": "CHANGE",
+   "colour": "yellow",
+   "label": "CHANGE DUE"
+  },
+  {
+   "ref": "D6",
+   "net": "D",
+   "colour": "green",
+   "label": "TRANSACTION COMPLETE"
+  }
+ ],
+ "devices": [
+  {
+   "ref": "SW1-1",
+   "net": "K5",
+   "device": "DIP switch",
+   "label": "Coin 5"
+  },
+  {
+   "ref": "SW1-2",
+   "net": "K10",
+   "device": "DIP switch",
+   "label": "Coin 10"
+  },
+  {
+   "ref": "SW1-3",
+   "net": "K20",
+   "device": "DIP switch",
+   "label": "Coin 20"
+  },
+  {
+   "ref": "SW1-4",
+   "net": "SEL1",
+   "device": "DIP switch",
+   "label": "Product select bit 1"
+  },
+  {
+   "ref": "SW1-5",
+   "net": "SEL0",
+   "device": "DIP switch",
+   "label": "Product select bit 0"
+  },
+  {
+   "ref": "SB1",
+   "net": "BTN_INS",
+   "device": "Push button (pull-down)",
+   "label": "INSERT coin"
+  },
+  {
+   "ref": "SB2",
+   "net": "BTN_BUY",
+   "device": "Push button (pull-down)",
+   "label": "BUY (confirm selection)"
+  },
+  {
+   "ref": "SB3",
+   "net": "BTN_CAN",
+   "device": "Push button (pull-down)",
+   "label": "CANCEL / COLLECT"
+  },
+  {
+   "ref": "SB4",
+   "net": "RESET_N",
+   "device": "Push button (pull-up, active LOW)",
+   "label": "RESET / restock"
+  }
+ ]
+}

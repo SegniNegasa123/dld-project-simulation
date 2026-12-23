@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vending controller simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfb,#0c0f0d);--card:light-dark(#fff,#131815);--ink:light-dark(#121614,#e6ebe8);--mute:light-dark(#56605a,#9aa49e);
+--line:light-dark(#dce2de,#27302b);--soft:light-dark(#eef2ef,#18201b);
+--pcb:light-dark(#0b5132,#07361f);--pcb2:light-dark(#08432a,#052a18);--pcbink:#eaf4ee;--pcbmute:#a9cdb8;
+--cu:#c99a3c;--cuon:#ffe28a;--chip:#141617;--chip2:#26292c;--silk:#f1f3ef;
+--seg:#ff3b2f;--segoff:#3b1411;--hi:#ff4d3d;--lo:light-dark(#9aa49f,#3b433e);
+--accent:light-dark(#c8281c,#ff6a5c);--good:light-dark(#0d7a42,#3fd28a);--warn:light-dark(#9a6400,#ffc04d);
+--trace:light-dark(#257de0,#5aa2f0);--tracefill:light-dark(#e4effb,#16273a);--grid:light-dark(#e6e6e6,#252c28);
+--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--head:"Chakra Petch","IBM Plex Sans",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono)}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:700}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:700;margin-bottom:10px}
+h3{font-size:20px;font-weight:600;margin-bottom:8px}
+p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+section{padding:56px 0}
+.lede{color:var(--mute);max-width:70ch;margin-bottom:24px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cuon);outline-offset:2px}
+select{font:16px var(--sans);min-height:44px;border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.mono{font-family:var(--mono)}
+.muted{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+
+/* ---------- top band: the board ---------- */
+.band{background:var(--pcb);color:var(--pcbink);
+ background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 1.4px);background-size:22px 22px}
+header{padding:28px 0 18px}
+header p{color:var(--pcbmute);margin:10px 0 0;max-width:72ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+nav a{flex:none;color:var(--pcbink);text-decoration:none;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a:hover{background:rgba(255,255,255,.1)}
+@media(min-width:900px){.navbar{position:sticky;top:0;z-index:20;background:var(--pcb2);box-shadow:0 1px 0 rgba(0,0,0,.2)}}
+.navbar{background:var(--pcb2)}
+#sim{padding:22px 0 44px}
+.simgrid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:980px){.simgrid{grid-template-columns:minmax(0,1fr)}.vm{max-width:460px;margin:0 auto;width:100%}}
+
+/* vending machine front panel */
+.vm{background:linear-gradient(#2a2e32,#1d2023);border-radius:22px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);color:#eef1ef}
+.vmhead{display:flex;gap:12px;align-items:stretch}
+.disp{background:#0a0b0b;border-radius:12px;padding:10px 12px 8px;display:flex;flex-direction:column;align-items:center;box-shadow:inset 0 2px 8px rgba(0,0,0,.8)}
+.disp svg{height:74px;width:auto}
+.disp span{font:500 13px var(--mono);color:#8d948f;margin-top:4px}
+.leds{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 8px;align-content:center;font-size:14px;line-height:1.2}
+.led{display:flex;gap:8px;align-items:center}
+.led i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c);opacity:.2;transition:opacity .08s,box-shadow .08s}
+.led.on i{opacity:1;box-shadow:0 0 10px 2px var(--c)}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;background:#0f1214;border-radius:14px;padding:8px;box-shadow:inset 0 2px 10px rgba(0,0,0,.7)}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 8px;background:linear-gradient(#1d2327,#161a1d);border:2px solid transparent;border-radius:10px;color:#e8ecea;min-height:44px}
+.slot svg{width:46px;height:52px}
+.slot b{font:600 15px var(--head)}
+.slot .pr{font:500 14px var(--mono);color:#ffd27a}
+.slot .code{font:13px var(--mono);color:#8d948f}
+.slot.sel{border-color:#ffd27a;box-shadow:0 0 0 1px #ffd27a inset}
+.slot.lock::after{content:"latched";position:absolute;top:6px;right:6px;font:600 13px var(--mono);color:#0d0f10;background:#ffd27a;border-radius:6px;padding:0 5px}
+.slot.out{opacity:.45}
+.slot.out .pr{color:#ff7a6e}
+.pips{display:flex;gap:3px;height:8px;margin:3px 0}
+.pips i{width:8px;height:8px;border-radius:2px;background:#4c5a54}
+.pips i.f{background:#7fe0a8}
+.ctl{display:grid;gap:12px}
+.coins{display:flex;gap:14px;justify-content:center;align-items:center}
+.coins span{font-size:13px;color:#8d948f;margin-right:4px}
+.coin{width:54px;height:54px;border-radius:50%;padding:0;font:700 17px var(--head);color:#2b2108;border:0;
+ background:radial-gradient(circle at 35% 30%,#fff3c4,#e2b448 55%,#a77818);box-shadow:0 3px 0 #6d4e0e,inset 0 0 0 3px rgba(255,255,255,.25)}
+.coin:active{transform:translateY(2px);box-shadow:0 1px 0 #6d4e0e}
+.coin.c5{background:radial-gradient(circle at 35% 30%,#fff,#c9ced2 55%,#8a9298);box-shadow:0 3px 0 #59606a,inset 0 0 0 3px rgba(255,255,255,.3)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{border:0;font:700 16px var(--head);letter-spacing:.02em;border-radius:12px;min-height:50px}
+#bBuy{background:#2fb36b;color:#05210f;box-shadow:0 3px 0 #1b6e40}
+#bCan{background:#e9ecea;color:#1a1d1b;box-shadow:0 3px 0 #9aa19d}
+#bRst{grid-column:1/-1;min-height:44px;background:#3a1b19;color:#ffb3ab;border:1px solid #6d2a25;font-weight:600;font-size:15px}
+.big:active{transform:translateY(2px);box-shadow:none}
+.trays{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tray{min-height:76px;background:#0b0d0e;border:1px solid #33383c;border-radius:12px;color:#aab2ad;display:flex;flex-direction:column;align-items:flex-start;padding:8px 10px;text-align:left}
+.tray span{font-size:13px}
+.tray div{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;min-height:30px;align-items:center}
+.tray svg{width:24px;height:28px}
+.tc{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 13px var(--head);color:#2b2108;background:radial-gradient(circle at 35% 30%,#fff3c4,#e2b448 55%,#a77818)}
+.tc.c5{background:radial-gradient(circle at 35% 30%,#fff,#c9ced2 55%,#8a9298)}
+.msg{margin:12px 0 0;min-height:48px;font:500 15px var(--mono);color:#cfe9d8;background:#0b0d0e;border-radius:10px;padding:8px 12px;display:flex;align-items:center}
+.msg.warn{color:#ffc78a}
+
+/* right column */
+.panel{background:var(--pcb2);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px}
+.panel h3{font-size:17px;color:var(--pcbink);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.panel h3 small{font:13px var(--mono);color:var(--pcbmute)}
+.col{display:grid;gap:14px}
+.clock{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clock button,.seg button{background:#123c27;color:var(--pcbink);border-color:rgba(255,255,255,.2)}
+.clock #bRun{background:var(--cuon);color:#1d1600;border:0;font-weight:600;min-width:96px}
+.seg{display:flex;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.2)}
+.seg button{border:0;border-radius:0;padding:0 12px;font:500 14px var(--mono)}
+.seg button[aria-pressed=true]{background:var(--pcbink);color:#07361f}
+.clockinfo{margin-left:auto;font:14px/1.3 var(--mono);color:var(--pcbmute);text-align:right}
+.clockinfo b{color:var(--pcbink);font-weight:600;font-size:16px}
+.dp svg{display:block;width:100%;min-width:640px;height:auto}
+.dp .blk rect{fill:var(--chip);stroke:#3a3f43}
+.dp text{font-family:var(--mono);font-size:13px;fill:#9fb1a7}
+.dp .ref{fill:var(--silk);font-weight:600}
+.dp .val{font-size:16px;fill:var(--cuon);font-weight:600}
+.dp .w{fill:none;stroke:var(--cu);stroke-width:3;stroke-linejoin:round;opacity:.75}
+.dp .w.on{stroke:var(--cuon);opacity:1;filter:drop-shadow(0 0 4px rgba(255,226,138,.8))}
+.dp .wl{fill:var(--pcbmute);font-size:13px}
+.dp .dot{fill:var(--cu)}
+.why{font:14px var(--mono);color:var(--pcbink);margin:8px 0 0;min-height:22px}
+.row2{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px}
+@media(max-width:700px){.row2{grid-template-columns:minmax(0,1fr)}}
+.fsm svg{width:100%;height:auto;display:block}
+.fsm circle{fill:var(--chip);stroke:#56605a;stroke-width:2}
+.fsm .on circle{fill:var(--seg);stroke:#ffb0a8}
+.fsm text{font:600 14px var(--mono);fill:var(--silk);text-anchor:middle}
+.fsm .el{font:500 13px var(--mono);fill:var(--pcbmute)}
+.fsm path{fill:none;stroke:#8fb5a0;stroke-width:2}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:500 13px var(--mono);padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:var(--pcbmute)}
+.pill.on{background:var(--hi);border-color:var(--hi);color:#fff}
+.hw{display:grid;gap:12px}
+.row2.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){.row2.even{grid-template-columns:minmax(0,1fr)}}
+.dip{background:#b3241c;border-radius:8px;padding:8px 8px 6px;display:flex;gap:6px;width:max-content}
+.sw{width:30px;min-height:64px;padding:0;border:0;border-radius:4px;background:#f4f1ea;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.sw::before{content:"";position:absolute;left:5px;right:5px;height:22px;top:6px;border-radius:3px;background:#2a2d30;transition:top .08s}
+.sw[aria-pressed=true]::before{top:6px}
+.sw[aria-pressed=false]::before{top:30px}
+.sw span{display:none}
+.diplab{display:flex;gap:6px;padding:0 8px;width:max-content}
+.diplab span{width:30px;text-align:center;font:500 13px var(--mono);color:var(--pcbmute);writing-mode:vertical-rl;transform:rotate(180deg);height:44px}
+.pbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pb{display:flex;align-items:center;gap:10px;background:#123c27;color:var(--pcbink);border-color:rgba(255,255,255,.2);text-align:left;font-size:14px;padding:6px 10px;touch-action:none;user-select:none}
+.pb i{flex:none;width:22px;height:22px;border-radius:50%;background:#1b1e20;box-shadow:inset 0 0 0 4px #4a5052}
+.pb.dn i{background:var(--hi);box-shadow:inset 0 0 0 4px #7a1d16}
+.ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.ledger div{background:rgba(0,0,0,.18);border-radius:10px;padding:8px 4px}
+.ledger b{display:block;font:600 22px var(--head);color:var(--pcbink)}
+.ledger span{font-size:13px;color:var(--pcbmute)}
+.bal{font:14px var(--mono);margin-top:8px;color:var(--pcbmute)}
+.bal b{color:#7fe0a8}
+.log{list-style:none;margin:8px 0 0;padding:0;font:13px/1.45 var(--mono);color:var(--pcbmute);max-height:132px;overflow:auto}
+.log li.ok{color:#cfe9d8}.log li.warn{color:#ffc78a}
+
+/* ---------- analyzer ---------- */
+.la{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.latool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.latool .sp{flex:1}
+#laC{display:block;width:100%;touch-action:pan-y}
+.hint{font-size:14px;color:var(--mute)}
+
+/* ---------- tests ---------- */
+.tests{display:grid;gap:10px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.tcard .id{font:600 15px var(--mono);color:var(--mute)}
+.tcard .nm{font-weight:600}
+.tcard .st{font-size:14px;color:var(--mute)}
+.badge{font:600 13px var(--mono);padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mute);justify-self:start}
+.badge.pass{background:light-dark(#dff3e7,#123522);color:var(--good)}
+.badge.fail{background:light-dark(#fde2df,#3a1512);color:var(--accent)}
+.tcard ul{grid-column:2/-1;margin:4px 0 0;padding:0;list-style:none;font:14px/1.6 var(--mono);columns:2 300px;column-gap:24px}
+.tcard li.ok::before{content:"pass  ";color:var(--good);font-weight:600}
+.tcard li.bad::before{content:"FAIL  ";color:var(--accent);font-weight:600}
+.tbtns{display:flex;gap:6px;align-items:center}
+@media(max-width:600px){.tcard{grid-template-columns:minmax(0,1fr)}.tcard ul{grid-column:1}}
+.summary{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.primary{background:var(--pcb);color:#fff;border:0;font-weight:600}
+
+/* ---------- chips ---------- */
+.board{background:light-dark(#e9ecea,#161b18);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.blocks{display:grid;gap:22px}
+.blk h3{font-size:18px}
+.blk h3 small{font:14px var(--sans);color:var(--mute);font-weight:400;margin-left:8px}
+.chiprow{display:flex;flex-wrap:wrap;gap:12px}
+.chipc{padding:6px;border-radius:12px;border:2px solid transparent;background:none;min-height:auto}
+.chipc[aria-pressed=true]{border-color:var(--accent);background:var(--card)}
+.chipc svg{display:block}
+.chipc .body{fill:var(--chip)}
+.chipc text{font:600 13px var(--mono);fill:var(--silk)}
+.chipc text.pt{font-weight:400;fill:#a9b0ac}
+.pin{fill:var(--lo)}
+.pin.h{fill:var(--hi)}
+.pin.nc{fill:none;stroke:var(--lo)}
+.detail{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.lv{display:inline-block;min-width:28px;text-align:center;border-radius:6px;font:600 13px var(--mono);padding:1px 6px;background:var(--soft);color:var(--mute)}
+.lv.h{background:var(--hi);color:#fff}
+
+/* ---------- proof ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:30px}
+.kpi{border-top:3px solid var(--ink);padding:12px 2px 4px}
+.kpi b{display:block;font:700 clamp(30px,3.6vw,42px)/1.05 var(--head)}
+.kpi b em{font-style:normal;color:var(--accent)}
+.kpi span{font-size:15px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:6px;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 64px;gap:10px;align-items:center}
+.bar .tr{height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--trace);border-radius:0 4px 4px 0}
+.bar .n{font-family:var(--mono);text-align:right}
+.bar .l{font-family:var(--mono);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sweep{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
+.sweep div{border-radius:10px;padding:8px;text-align:center;font:13px/1.3 var(--mono);background:var(--soft)}
+.sweep b{display:block;font-size:15px}
+.sweep .ok{background:light-dark(#dff3e7,#123522);color:var(--good)}
+.sweep .wn{background:light-dark(#fff1d6,#3a2a0c);color:var(--warn)}
+.sweep .fl{background:light-dark(#fde2df,#3a1512);color:var(--accent)}
+.stackbar{display:flex;height:28px;border-radius:6px;overflow:hidden;gap:2px;margin:8px 0}
+.stackbar i{display:block}
+.keyrow{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute)}
+.keyrow span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+.ctab td,.ctab th{text-align:center;padding:6px 4px;font-family:var(--mono)}
+.ctab td{border:2px solid var(--bg)}
+.ctab th:first-child,.ctab td:first-child{text-align:left;font-family:var(--sans)}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+.ladder li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.ladder li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--pcb);color:#fff;font:600 15px var(--head)}
+.ladder b{display:block}
+.ladder span{color:var(--mute);font-size:15px}
+
+/* ---------- design ---------- */
+pre{background:var(--soft);border-radius:12px;padding:14px;font:14px/1.55 var(--mono);margin:0}
+.copyrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
+.chg{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.chg li{border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+footer{padding:28px 0;font-size:15px}
+footer p{color:var(--pcbmute);margin:0 0 6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="band">
+ <header class="wrap">
+  <h1>Vending machine controller</h1>
+  <p>A chip-level simulation of the DLD project: 20 real 74HC chips, evaluated pin by pin in your browser, from the same netlist that was verified in Verilog and proven correct with formal methods.</p>
+ </header>
+ <div class="navbar"><nav class="wrap scroll" aria-label="Sections">
+  <a href="#sim">Simulator</a><a href="#analyzer">Logic analyzer</a><a href="#tests">Test scenarios</a><a href="#chips">Chips and pins</a><a href="#proof">Verification</a><a href="#design">Design reference</a>
+ </nav></div>
+
+ <section id="sim"><div class="wrap simgrid">
+  <!-- ===== the machine ===== -->
+  <div class="vm" aria-label="Vending machine front panel">
+   <div class="vmhead">
+    <div class="disp" title="Two 7-segment displays driven by U18 and U19 (74HC4511)">
+     <svg viewBox="0 0 128 100" role="img" aria-label="Credit display" id="seg7"></svg>
+     <span>credit / change</span>
+    </div>
+    <div class="leds" id="leds"></div>
+   </div>
+   <div class="shelf" id="shelf"></div>
+   <div class="ctl">
+    <div class="coins" role="group" aria-label="Insert coin"><span>insert<br>coin</span>
+     <button class="coin c5" data-coin="5" aria-label="Insert 5">5</button>
+     <button class="coin" data-coin="10" aria-label="Insert 10">10</button>
+     <button class="coin" data-coin="20" aria-label="Insert 20">20</button>
+    </div>
+    <div class="acts">
+     <button class="big" id="bBuy">BUY</button>
+     <button class="big" id="bCan">CANCEL / COLLECT</button>
+     <button class="big" id="bRst">RESET and restock</button>
+    </div>
+   </div>
+   <div class="trays">
+    <button class="tray" id="pTray" aria-label="Product tray, click to collect"><span>Product tray</span><div></div></button>
+    <button class="tray" id="cTray" aria-label="Coin return, click to collect"><span>Coin return</span><div></div></button>
+   </div>
+   <p class="msg" id="msg" aria-live="polite">Powering on…</p>
+  </div>
+
+  <!-- ===== the logic behind it ===== -->
+  <div class="col">
+   <div class="panel">
+    <div class="clock">
+     <button id="bRun">Pause</button>
+     <button id="bStep" title="Advance one clock cycle">Step</button>
+     <div class="seg" role="group" aria-label="Clock speed" id="speed"></div>
+     <div class="clockinfo">cycle <b id="cyc">0</b><br><span id="qinfo">clock running</span></div>
+    </div>
+   </div>
+   <div class="panel dp">
+    <h3>Datapath <small>live bus values, money in units of 5</small></h3>
+    <div class="scroll">
+    <svg viewBox="0 0 720 292" role="img" aria-label="Datapath block diagram with live values">
+     <g id="wires">
+      <path class="w" id="wK" d="M130 56H170"/>
+      <path class="w" id="wSL" d="M130 156H170"/>
+      <path class="w" id="wSUM" d="M310 56H530"/>
+      <path class="w" id="wNP" d="M310 156H350"/>
+      <path class="w" id="wP" d="M330 156V246H350"/>
+      <path class="w" id="wDIFF" d="M490 156H530"/>
+      <path class="w" id="wY" d="M594 64H626"/>
+      <path class="w" id="wC" d="M668 24V10H240V24M420 10V124M510 10V246H490M668 104V214"/>
+      <circle class="dot" cx="420" cy="10" r="4"/><circle class="dot" cx="510" cy="10" r="4"/><circle class="dot" cx="330" cy="156" r="4"/>
+     </g>
+     <g class="wl">
+      <text x="140" y="49">K</text><text x="136" y="149">SL</text><text x="440" y="49">SUM</text>
+      <text x="314" y="149">−P</text><text x="334" y="238">P</text><text x="494" y="149">DIFF</text>
+      <text x="600" y="57">Y</text><text x="432" y="28">C bus</text>
+     </g>
+     <g class="blk"><rect x="10" y="24" width="120" height="64" rx="6"/><text class="ref" x="20" y="44">SW1 coins</text><text x="20" y="60">K20 K10 K5</text><text class="val" x="20" y="80" id="vK">0</text></g>
+     <g class="blk"><rect x="10" y="124" width="120" height="64" rx="6"/><text class="ref" x="20" y="144">U20 74HC173</text><text x="20" y="160">select reg</text><text class="val" x="20" y="180" id="vSel">none</text></g>
+     <g class="blk"><rect x="10" y="214" width="120" height="64" rx="6"/><text class="ref" x="20" y="234">U3 74HC74</text><text x="20" y="250">FSM state</text><text class="val" x="20" y="270" id="vSt">IDLE</text></g>
+     <g class="blk"><rect x="170" y="24" width="140" height="64" rx="6"/><text class="ref" x="180" y="44">U5 74HC283</text><text x="180" y="60">adder C+K</text><text class="val" x="180" y="80" id="vSum">0</text></g>
+     <g class="blk"><rect x="170" y="124" width="140" height="64" rx="6"/><text class="ref" x="180" y="144">U4+U14</text><text x="180" y="160">price ROM</text><text class="val" x="180" y="180" id="vP">0</text></g>
+     <g class="blk"><rect x="170" y="214" width="140" height="64" rx="6"/><text class="ref" x="180" y="234">U10–U12 161</text><text x="180" y="250">stock W J B</text><text class="val" x="180" y="270" id="vStock">5 3 2</text></g>
+     <g class="blk"><rect x="350" y="124" width="140" height="64" rx="6"/><text class="ref" x="360" y="144">U6 74HC283</text><text x="360" y="160">C + (−P)</text><text class="val" x="360" y="180" id="vDiff">0</text></g>
+     <g class="blk"><rect x="350" y="214" width="140" height="64" rx="6"/><text class="ref" x="360" y="234">U7 74HC85</text><text x="360" y="250">compare C, P</text><text class="val" x="360" y="270" id="vCmp">C = P</text></g>
+     <g class="blk"><rect x="530" y="24" width="64" height="164" rx="6"/><text class="ref" x="538" y="44">U8</text><text x="538" y="60">157</text><text x="538" y="76">mux</text><text class="val" x="538" y="120" id="vMux">SUM</text></g>
+     <g class="blk"><rect x="626" y="24" width="84" height="80" rx="6"/><text class="ref" x="634" y="44">U9 173</text><text x="634" y="60">credit</text><text class="val" x="634" y="92" id="vC">0</text></g>
+     <g class="blk"><rect x="626" y="214" width="84" height="64" rx="6"/><text class="ref" x="634" y="234">U18 U19</text><text x="634" y="250">4511</text><text class="val" x="634" y="270" id="vDisp">00</text></g>
+    </svg>
+    </div>
+    <p class="why" id="why"></p>
+   </div>
+   <div class="row2">
+    <div class="panel fsm">
+     <h3>State machine <small>U3 state bits D V</small></h3>
+     <svg viewBox="0 0 300 178" role="img" aria-label="FSM state diagram">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fb5a0" stroke="none"/></marker></defs>
+      <path d="M72 108Q100 44 124 48" marker-end="url(#ar)"/>
+      <path d="M182 50Q212 48 232 102" marker-end="url(#ar)"/>
+      <path d="M220 138Q150 176 82 138" marker-end="url(#ar)"/>
+      <text class="el" x="78" y="62">GO</text><text class="el" x="232" y="62">next</text><text class="el" x="150" y="174">CANCEL / COLLECT</text>
+      <g id="sIDLE"><circle cx="50" cy="122" r="30"/><text x="50" y="118">IDLE</text><text x="50" y="134" class="el">00</text></g>
+      <g id="sVEND"><circle cx="152" cy="44" r="30"/><text x="152" y="40">VEND</text><text x="152" y="56" class="el">01</text></g>
+      <g id="sDONE"><circle cx="250" cy="122" r="30"/><text x="250" y="118">DONE</text><text x="250" y="134" class="el">10</text></g>
+     </svg>
+    </div>
+    <div class="panel">
+     <h3>Control signals <small>lit = asserted</small></h3>
+     <div class="pills" id="pills"></div>
+     <h3 style="margin-top:14px">Money ledger <small>scoreboard</small></h3>
+     <div class="ledger" id="ledger"></div>
+     <div class="bal" id="bal"></div>
+    </div>
+   </div>
+   <div class="row2 even">
+    <div class="panel">
+     <h3>Board inputs <small>SW1, SB1–SB4</small></h3>
+     <div class="hw">
+      <div><div class="dip" id="dip"></div><div class="diplab" id="diplab"></div></div>
+      <div class="pbs" id="pbs"></div>
+     </div>
+    </div>
+    <div class="panel">
+     <h3>Event log</h3>
+     <ul class="log" id="log"></ul>
+    </div>
+   </div>
+  </div>
+ </div></section>
+</div>
+
+<section id="analyzer"><div class="wrap">
+ <h2>Logic analyzer</h2>
+ <p class="lede">Every signal is sampled just before each rising clock edge, as in the Verilog testbench. Hover or drag across the traces to read values at any cycle; pause the clock to inspect.</p>
+ <div class="la">
+  <div class="latool">
+   <label class="hint" for="laWin">Window</label>
+   <select id="laWin"><option>32</option><option selected>64</option><option>128</option><option>256</option></select>
+   <span class="sp"></span>
+   <button id="bVcd">Copy as VCD</button>
+  </div>
+  <canvas id="laC" aria-label="Waveforms of the main signals"></canvas>
+  <p class="hint" id="laHint" style="margin:8px 0 0">Money values are shown in currency (units × 5).</p>
+ </div>
+</div></section>
+
+<section id="tests" style="padding-top:8px"><div class="wrap">
+ <h2>Test scenarios</h2>
+ <p class="lede">The directed tests from the Verilog testbench, re-run here on the JavaScript chip model. Each runs on a fresh machine in a few milliseconds; Watch replays it on the simulator above at the selected clock speed.</p>
+ <div class="summary"><button class="primary" id="bAll">Run all scenarios</button><span id="allRes" class="hint"></span></div>
+ <div class="tests" id="tlist"></div>
+</div></section>
+
+<section id="chips" class="board"><div class="wrap">
+ <h2>Chips and pins</h2>
+ <p class="lede">All 20 ICs as they sit on the breadboard, with live logic levels on every pin (red = HIGH). Pin 1 is bottom-left, next to the notch. Select a chip for its pin-by-pin wiring.</p>
+ <div class="blocks" id="blocks"></div>
+ <div class="detail" id="detail"></div>
+</div></section>
+
+<section id="proof"><div class="wrap">
+ <h2>Verified eight independent ways</h2>
+ <p class="lede">The numbers below are read from the last full regression run, not typed by hand.</p>
+ <div class="kpis" id="kpis"></div>
+ <div class="two">
+  <div>
+   <h3>Verification ladder</h3>
+   <ol class="ladder" id="ladder"></ol>
+  </div>
+  <div>
+   <h3>Critical path</h3>
+   <p class="hint" id="cpHint"></p>
+   <div class="bars" id="cp"></div>
+   <h3 style="margin-top:26px">Clock sweep with worst-case 74HC delays</h3>
+   <p class="hint">Full test suite re-run with gate delays at each clock period.</p>
+   <div class="sweep" id="sweep"></div>
+   <h3 style="margin-top:26px">Mutation testing</h3>
+   <p class="hint" id="mutHint"></p>
+   <div class="stackbar" id="mutBar"></div>
+   <div class="keyrow" id="mutKey"></div>
+  </div>
+ </div>
+ <h3 style="margin-top:34px">Change table, every credit against every product</h3>
+ <p class="hint">Change returned (currency). A dash means credit is insufficient and BUY is refused. Verified exhaustively by test T18.</p>
+ <div class="scroll"><table class="ctab" id="ctab"></table></div>
+</div></section>
+
+<section id="design" style="padding-top:8px"><div class="wrap">
+ <h2>Design reference</h2>
+ <div class="two">
+  <div>
+   <h3>Number system</h3>
+   <p>Every coin and price is a multiple of 5, so the datapath counts in units of 5: one 4-bit register covers 0 to 75, and one adder, one subtractor and one comparator do all the arithmetic.</p>
+   <div class="scroll"><table id="units"><thead><tr><th>Item</th><th>Value</th><th>Units</th><th>Binary</th></tr></thead><tbody></tbody></table></div>
+   <h3 style="margin-top:26px">State machine</h3>
+   <div class="scroll"><table class="stack"><thead><tr><th>State</th><th>D V</th><th>What happens</th><th>Leaves when</th></tr></thead><tbody>
+    <tr><td>IDLE</td><td class="mono">0 0</td><td>Coins accepted up to 75; READY, INSUFFICIENT and OUT OF STOCK LEDs show live</td><td>BUY with READY high (GO)</td></tr>
+    <tr><td>VEND</td><td class="mono">0 1</td><td>One clock: product counter decrements, register loads change = credit − price</td><td>Always, next clock</td></tr>
+    <tr><td>DONE</td><td class="mono">1 0</td><td>Display shows change; CHANGE LED if non-zero; coins refused</td><td>CANCEL / COLLECT returns change</td></tr>
+   </tbody></table></div>
+   <h3 style="margin-top:26px">Changes from the progress report</h3>
+   <ul class="chg">
+    <li><b>Selection register U20 added.</b> Mutation testing found a race: moving the selection switch in the same clock as BUY could charge one price and dispense another product. U20 freezes the selection on the BUY edge; test T15 proves it.</li>
+    <li><b>Input synchronizers U1, U2.</b> Buttons are synchronized and edge-detected so one press is one action, however long it is held; the 26.7 Hz clock also debounces.</li>
+    <li><b>One counter per product.</b> Three 74HC161 hold each product's stock, so the 74HC161 count rises from 2 to 3.</li>
+    <li><b>Price ROM from a decoder.</b> U4 plus three NAND gates replace separate price logic; the negative price feeds the same adder type, so only two 74HC283 are needed instead of three.</li>
+    <li><b>Policies made explicit.</b> CANCEL wins over BUY and INSERT; coins are refused in DONE and above 75; DONE exits only through CANCEL / COLLECT.</li>
+   </ul>
+  </div>
+  <div>
+   <div class="copyrow"><h3 style="margin:0">Logic equations</h3><button id="bCopyEq">Copy</button></div>
+<pre id="eqs">SUM   = C + K                      U5  74HC283
+DIFF  = C + (−P)                   U6  74HC283
+−P    = {SEL_OK, W, P2, P0}        two's complement, 4 bits
+P0    = NAND(/YW, /YJ)   P1 = NAND(/YW, /YB)   P2 = NAND(/YJ, /YB)
+LT,EQ,GT = compare(C, P)           U7  74HC85
+GE    = NOT LT
+EMPTY = NOT NOR(TC_W, TC_J, TC_B)
+IDLE_OK = NOR(V, D, CLR)
+READY = IDLE_OK · SEL_OK · NEMPTY · GE
+GO    = READY · S_BUY · /P_BUY     (BUY edge)
+ACCEPT= S_INS · /P_INS · IDLE_OK · NOVF
+CLR   = S_CAN · /P_CAN · /V        (CANCEL edge)
+/LD   = NOR(ACCEPT, V, CLR)
+V+    = GO
+D+    = V + D · /CLR = NAND(/V, /m2)
+CHANGE= D · GT                     (P = 0 in DONE)
+Y     = CLR ? 0 : V ? DIFF : SUM   U8  74HC157
+</pre>
+   <h3 style="margin-top:26px">Bill of materials</h3>
+   <div class="scroll"><table class="stack" id="bom"><thead><tr><th>Qty</th><th>Part</th><th>Use</th><th>Refs</th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <p><b style="color:var(--pcbink)">Automated Vending Machine Controller with Change Calculation</b> · Digital Logic Design project, Shaggar Institute of Technology, 2026</p>
+ <p>Team: Tarik Sisay, Kenenisa Tamena, Segni Seyoum, Girma Damoz, Yemsrach Mihret</p>
+ <p>Netlist, Verilog models, testbenches, formal proof and this simulator are generated from one source file, design/netlist.py.</p>
+</div></footer>
+
+<script>/*@ENGINE*/</script>
+<script>/*@MACHINE*/</script>
+<script>const NETLIST=/*@NETLIST*/;const FACTS=/*@FACTS*/;</script>
+<script>/*@UI*/</script>
+</body>
+</html>

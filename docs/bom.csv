@@ -1,0 +1,32 @@
+Qty,Part,Use,Refs
+2,74HC175,"Quad D flip-flop, common clock, async clear, Q and /Q","U1, U2"
+1,74HC74,Dual D flip-flop with async set/reset,U3
+1,74HC139,"Dual 2-to-4 line decoder, active-low outputs",U4
+2,74HC283,4-bit binary full adder with fast carry,"U5, U6"
+1,74HC85,4-bit magnitude comparator,U7
+1,74HC157,Quad 2-input multiplexer with enable (outputs LOW when /E=1),U8
+2,74HC173,"4-bit D register, load enable, async clear, 3-state","U9, U20"
+3,74HC161,"4-bit sync binary counter, sync load, async clear","U10, U11, U12"
+1,74HC04,Hex inverter,U13
+1,74HC00,Quad 2-input NAND,U14
+1,74HC11,Triple 3-input AND,U15
+1,74HC21,Dual 4-input AND,U16
+1,74HC27,Triple 3-input NOR,U17
+2,74HC4511,BCD to 7-segment latch/decoder/driver,"U18, U19"
+1,NE555 timer,"System clock, astable: f = 1.44 / ((RA + 2 RB) C) = 1.44 / ((1 k + 2 x 2.2 k) x 10 uF) = 26.7 Hz. The 37.5 ms period is longer than switch bounce, so sampling the buttons also debounces them",U21
+2,"7-segment display, common cathode",Credit / change: tens (U18) and ones (U19),"DS1, DS2"
+6,"LED, 5 mm","READY green, INSUFFICIENT red, OUT OF STOCK amber, DISPENSE blue, CHANGE yellow, COMPLETE green",D1-D6
+1,"DIP switch, 5 positions","K5, K10, K20 coin value; SEL1, SEL0 product select",SW1
+4,"Push button, momentary","INSERT, BUY, CANCEL / COLLECT, RESET",SB1-SB4
+14,Resistor 330 Ohm,"Segment current limit, about 9 mA per segment",R1-R14
+7,Resistor 1 kOhm,"6 LEDs (about 3 mA, inside the 74HC 4 mA output rating) and 555 RA",R15-R21
+1,Resistor 2.2 kOhm,555 RB,R22
+9,Resistor 10 kOhm,Pull-downs for SW1 (5) and SB1-SB3; pull-up for RESET,R23-R31
+1,Capacitor 10 uF,555 timing capacitor,C1
+1,Capacitor 10 nF,555 control-voltage pin,C2
+1,Capacitor 22 uF,Power-on reset: with the 10 kOhm pull-up holds RESET low for about 6 clocks,C3
+21,Capacitor 100 nF,"Decoupling, one at each IC's VCC pin",C4-C24
+1,Capacitor 100 uF,Bulk decoupling at the supply input,C25
+1,5 V supply,"Regulated (USB 5 V or 7805), 200 mA is ample",-
+4,"Breadboard, 830 points","21 DIP ICs at about 6 per board, plus displays, LEDs and switches",-
+1,Jumper wire kit,About 300 connections (see docs/wiring_table.md),-
