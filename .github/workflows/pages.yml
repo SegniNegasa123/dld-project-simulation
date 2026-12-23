@@ -1,36 +1,36 @@
-name: Deploy simulator to GitHub Pages
+name: Update live simulator
 
+# Copies the built simulator (web/index.html) to the gh-pages branch,
+# which GitHub Pages serves at https://segninegasa123.github.io/dld-project-simulation/
 on:
   push:
     branches: [main]
-    paths: [web/index.html, .github/workflows/pages.yml]
+    paths: [web/index.html]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare site
-        run: |
-          mkdir _site
-          cp web/index.html _site/index.html
-          touch _site/.nojekyll
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          fetch-depth: 0
+      - name: Update gh-pages
+        run: |
+          git config user.name "Segni Seyoum Negasa"
+          git config user.email "seyoumsegni12@gmail.com"
+          cp web/index.html /tmp/index.html
+          git checkout gh-pages
+          cp /tmp/index.html index.html
+          touch .nojekyll
+          git add index.html .nojekyll
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Update live simulator from ${GITHUB_SHA::7}"
+          git push origin gh-pages
