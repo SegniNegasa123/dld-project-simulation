@@ -1,7 +1,11 @@
 # Automated Vending Machine Controller: chip-level simulation
 
-DLD project, Shaggar Institute of Technology, 2026. A coin-operated vending machine controller with change
-calculation, built from 20 standard 74HC chips, simulated and verified at the level of individual chip pins.
+**[Open the live simulator](https://segninegasa123.github.io/dld-project-simulation/)**. It runs in any browser; nothing to install.
+
+A coin-operated vending machine controller with change calculation, built from 20 standard 74HC chips.
+It takes 5, 10 and 20 coins, sells three products, returns exact change and tracks stock, using a 4-bit
+datapath and a three-state machine. Every chip pin is simulated, and the design is verified in Verilog,
+by formal proof, with timing analysis, and in Logisim Evolution.
 
 **Results.** 20/20 system tests pass, 232,912 cycles in lockstep with a golden model
 (0 mismatches), formal equivalence proven, 347/347 detectable wiring faults

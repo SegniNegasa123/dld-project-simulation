@@ -348,8 +348,12 @@ def write_readme(F):
     S, LG, JS, MU = F["system"], F["logisim"], F["js"], F["mutation"]
     txt = f"""# Automated Vending Machine Controller: chip-level simulation
 
-DLD project, Shaggar Institute of Technology, 2026. A coin-operated vending machine controller with change
-calculation, built from {F['chips']} standard 74HC chips, simulated and verified at the level of individual chip pins.
+**[Open the live simulator](https://segninegasa123.github.io/dld-project-simulation/)**. It runs in any browser; nothing to install.
+
+A coin-operated vending machine controller with change calculation, built from {F['chips']} standard 74HC chips.
+It takes 5, 10 and 20 coins, sells three products, returns exact change and tracks stock, using a 4-bit
+datapath and a three-state machine. Every chip pin is simulated, and the design is verified in Verilog,
+by formal proof, with timing analysis, and in Logisim Evolution.
 
 **Results.** {S['pass']}/{S['tests']} system tests pass, {fmt(S['cycles'])} cycles in lockstep with a golden model
 ({S['lockstep_mismatch']} mismatches), formal equivalence proven, {MU['killed']}/{MU['total'] - MU['equivalent']} detectable wiring faults
