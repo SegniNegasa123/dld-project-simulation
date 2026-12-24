@@ -2,6 +2,8 @@
 
 Step-by-step wiring for the breadboard version of the vending machine controller: a 74HC04 (or CD4069UBE) inverter, a 74HC283 adder and a 74HC32 OR gate, six switches and two LEDs. Every picture is drawn from one wiring list, and that list is checked by simulating the finished board for all 64 switch combinations.
 
+A two-board version (chips on one board, switches on another) is in [`../breadboard-2boards/`](../breadboard-2boards/README.md).
+
 ## What the circuit does
 
 - **Money** (SW1, SW2, SW3) is a 3-bit number: 1, 2 and 4 units (5, 10 and 20).
@@ -13,7 +15,7 @@ Step-by-step wiring for the breadboard version of the vending machine controller
 
 - Columns are numbered 1 to 63, rows are lettered a to j. A hole is named like `d21`: row d, column 21.
 - The five holes a to e of one column are connected; so are f to j. The centre gap separates them.
-- **Bright, numbered parts are new in this step.** Faded parts were added in earlier steps.
+- **Bright, numbered parts are new in this step.** Faded parts were added in earlier steps. A wire's number is printed at both of its ends.
 - Wire colours: red = 5 V, black = ground, yellow = money, blue = price, green = inverted price, orange = carry, purple = zero detector, brown = change logic. Use any colour you have, but red and black for power help a lot.
 - Chip notches always face LEFT. Pin 1 is then bottom-left; pins count left to right along the bottom and right to left along the top.
 
@@ -26,7 +28,7 @@ Step-by-step wiring for the breadboard version of the vending machine controller
 
 ## Step 1. Prepare the breadboard and power rails
 
-Join the top and bottom rails so 5 V and ground reach both sides of the board, then connect the 5 V supply to the bottom rails. Keep the supply switched off until step 8.
+Join the top and bottom rails so 5 V and ground reach every part of the board, then connect the 5 V supply to the bottom rails. Keep the supply switched off until step 8.
 
 ![Step 1](step-01.png)
 
@@ -88,7 +90,7 @@ Change = (difference not zero) AND (money ≥ price), built with the spare inver
 
 ## Final test
 
-Hold the buttons for each row and compare both LEDs. On = lit.
+Hold the buttons for each row and compare both LEDs.
 
 | Item | Price buttons | Money buttons | Money | Vend (green) | Change (orange) |
 |---|---|---|---|---|---|
@@ -143,12 +145,12 @@ With no price buttons held, the price is 0, so the green LED is on even without 
 | 5 | 16 | SW3 push button | e61, e63 | f61, f63 |
 | 5 | 17 | SW3: 5 V to the left leg | top + rail | a61 |
 | 5 | 18 | SW3: 10 kΩ pull-down from the right leg to ground | b63 | top − rail |
-| 6 | 1 | SW1 (1) to U2 pin 5 (A0) | d55 | g18 |
-| 6 | 2 | SW2 (2) to U2 pin 3 (A1) | d59 | g16 |
-| 6 | 3 | SW3 (4) to U2 pin 14 (A2) | d63 | d16 |
-| 7 | 1 | SW4 (1) to U1 pin 1 (input 1A) | d43 | g4 |
-| 7 | 2 | SW5 (2) to U1 pin 3 (input 2A) | d47 | g6 |
-| 7 | 3 | SW6 (4) to U1 pin 5 (input 3A) | d51 | g8 |
+| 6 | 1 | SW1 (1) to U2 pin 5 (A0) | c55 | g18 |
+| 6 | 2 | SW2 (2) to U2 pin 3 (A1) | c59 | g16 |
+| 6 | 3 | SW3 (4) to U2 pin 14 (A2) | c63 | d16 |
+| 7 | 1 | SW4 (1) to U1 pin 1 (input 1A) | c43 | g4 |
+| 7 | 2 | SW5 (2) to U1 pin 3 (input 2A) | c47 | g6 |
+| 7 | 3 | SW6 (4) to U1 pin 5 (input 3A) | c51 | g8 |
 | 7 | 4 | U1 pin 2 (1Y) to U2 pin 6 (B0) | h5 | h19 |
 | 7 | 5 | U1 pin 4 (2Y) to U2 pin 2 (B1) | i7 | i15 |
 | 7 | 6 | U1 pin 6 (3Y) to U2 pin 15 (B2) | h9 | b15 |
