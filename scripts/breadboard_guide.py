@@ -57,8 +57,16 @@ def parse(h):
     return int(b), s[0], int(s[1:])
 
 
+def lab_h():
+    return 46 if V.get("NB", 1) > 1 else 0     # space for the BREADBOARD n heading
+
+
 def boff(b):
-    return (b - 1) * (BOARD_H + BOARD_GAP)
+    return (b - 1) * (BOARD_H + BOARD_GAP) + b * lab_h()
+
+
+def boards_bottom():
+    return boff(V["NB"]) + BOARD_H
 
 
 def hole(h):
@@ -240,6 +248,9 @@ def setup(n):
           dict(k="led", a=f"a{c1}", b=("TM", c1), color="#f59e0b",
                label=f"Change LED, orange: long leg in a{c1}, short leg in − rail")],
          check="all")
+    if two:      # which breadboard each step is done on
+        for st_, w in zip(S, [(1, 2), (1,), (1,), (1,), (2,), (2, 1), (2, 1), (1,), (1,), (1,), (1,)]):
+            st_["where"] = w
     V["STEPS"] = S
     n = 0
     for s in S:                      # number the new parts of each step
@@ -410,9 +421,22 @@ def board_svg(b):
         s.append(f'<text x="{x(c)}" y="{o + Y["a"] - 16}" text-anchor="middle" class="cn">{c}</text>')
         s.append(f'<text x="{x(c)}" y="{o + Y["j"] + 24}" text-anchor="middle" class="cn">{c}</text>')
     if V["NB"] > 1:
-        lab = {1: "Board 1: chips and LEDs", 2: "Board 2: switch panel"}[b]
-        s.append(f'<rect x="{x(44) - 8}" y="{o + Y["j"] + 9}" width="{len(lab) * 8.6 + 16}" height="22" rx="4" fill="#25272b"/>'
-                 f'<text x="{x(44)}" y="{o + Y["j"] + 25}" class="bl">{lab}</text>')
+        sub = {1: "chips and LEDs", 2: "switch panel"}[b]
+        active = b in V.get("_where", ())
+        if active:
+            s.append(f'<rect x="{X0 - 60}" y="{o - 6}" width="{(NCOL - 1) * P + 120}" height="{BOARD_H + 12}" rx="14" '
+                     f'fill="none" stroke="#1f6fe0" stroke-width="5"/>')
+        ty = o - 14
+        # board 1's heading sits top-left; board 2's sits right of the wires that cross the gap
+        hx = X0 - 54 if b == 1 else x(44)
+        s.append(f'<text x="{hx}" y="{ty}" class="bh">BREADBOARD {b}</text>')
+        px = hx + 222
+        if b == 1:
+            s.append(f'<text x="{hx + 222}" y="{ty}" class="bs">{sub}</text>')
+            px = hx + 354
+        if active:
+            s.append(f'<rect x="{px}" y="{ty - 20}" width="150" height="27" rx="13.5" fill="#1f6fe0"/>'
+                     f'<text x="{px + 75}" y="{ty - 1}" text-anchor="middle" class="bw">WORK HERE</text>')
     return "".join(s)
 
 
@@ -420,7 +444,7 @@ def chip_svg(ref):
     n, part = PARTS[ref]
     c0 = V["CHIPCOL"][ref]
     x1, x2 = x(c0) - 11, x(c0 + n // 2 - 1) + 11
-    y1, y2 = Y["e"] - 8, Y["f"] + 8
+    y1, y2 = boff(1) + Y["e"] - 8, boff(1) + Y["f"] + 8
     s = []
     for p in range(1, n + 1):
         hx, hy = hole(pin_hole(ref, p, "e" if p > n // 2 else "f"))
@@ -478,7 +502,7 @@ def button_svg(name):
 
 
 def supply_svg():
-    bx, by = 18, V["NB"] * (BOARD_H + BOARD_GAP) - BOARD_GAP + 18
+    bx, by = 18, boards_bottom() + 18
     s = (f'<rect x="{bx}" y="{by}" width="118" height="54" rx="6" fill="#2b2d31"/>'
          f'<text x="{bx + 59}" y="{by + 23}" text-anchor="middle" class="ps">5 V supply</text>'
          f'<text x="{bx + 59}" y="{by + 42}" text-anchor="middle" class="ps2">regulated</text>')
@@ -492,9 +516,19 @@ def supply_svg():
 CSS = ('<style>.rl{font:700 18px sans-serif}.rw{font:13px monospace;fill:#7d7b73}.cn{font:12px monospace;fill:#7d7b73}'
        '.pn{font:600 10px monospace;fill:#cfd2d6}.cl{font:600 14px sans-serif;fill:#fff}.sw{font:700 14px sans-serif;fill:#222}'
        '.sv{font:12px sans-serif;fill:#555}.ps{font:600 14px sans-serif;fill:#fff}.ps2{font:12px sans-serif;fill:#bbb}'
+       '.bh{font:800 24px sans-serif;fill:#151515;letter-spacing:1px}.bs{font:17px sans-serif;fill:#6b6a64}'
+       '.bw{font:700 14px sans-serif;fill:#fff;letter-spacing:1px}'
        '.pl{font:700 14px sans-serif;fill:#e03127}.bl{font:600 13px sans-serif;fill:#fff}'
        '.bd{font:700 11px sans-serif;fill:#fff}.t1{font:700 26px sans-serif;fill:#151515}.t2{font:15px sans-serif;fill:#3d3d3a}'
        '.th{font:600 13px sans-serif;fill:#6b6a64}.td{font:14px sans-serif;fill:#151515}.tm{font:14px monospace;fill:#151515}</style>')
+
+
+def full_title(st):
+    w = st.get("where")
+    if not w:
+        return st["title"]
+    where = "Both breadboards" if w == (1, 2) else (f"Breadboard {w[0]}" if len(w) == 1 else f"Breadboard {w[0]} → {w[1]}")
+    return f"{where} · {st['title']}"
 
 
 def render_step(si):
@@ -509,10 +543,11 @@ def render_step(si):
         else:
             cur = (cur + " " + w_).strip()
     lines.append(cur)
-    head = [f'<text x="24" y="38" class="t1">Step {si + 1} of {len(S)}: {esc(st["title"])}</text>']
+    head = [f'<text x="24" y="38" class="t1">Step {si + 1} of {len(S)}: {esc(full_title(st))}</text>']
     head += [f'<text x="24" y="{64 + i * 21}" class="t2">{esc(ln)}</text>' for i, ln in enumerate(lines)]
     top = 64 + len(lines) * 21
-    boards_h = V["NB"] * (BOARD_H + BOARD_GAP) - BOARD_GAP
+    boards_h = boards_bottom()
+    V["_where"] = st.get("where", ())
     layers = {k: [] for k in ("chip", "button", "pass", "wold", "wnew", "badge")}
     nwire = 0
     for i, s in enumerate(S[: si + 1]):
@@ -630,7 +665,7 @@ def readme(rows):
         t[-1:-1] = ["- Many breadboards have small tabs on their sides that clip two boards together. Clip board 2 "
                     "under board 1 so the wires between them stay short."]
     for i, s in enumerate(S):
-        t += [f"## Step {i + 1}. {s['title']}", "", s["text"], "", f"![Step {i + 1}](step-{i + 1:02d}.png)", ""]
+        t += [f"## Step {i + 1}. {full_title(s)}", "", s["text"], "", f"![Step {i + 1}](step-{i + 1:02d}.png)", ""]
         if s["check"] == "vend":
             t += ["**Test now.** Hold SW4 + SW5 (price 3, Water). Green LED off with no money; "
                   "hold SW1 + SW2 too (money 3) and it turns on. If it never lights, check the LED direction "

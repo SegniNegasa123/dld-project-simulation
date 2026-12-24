@@ -27,49 +27,49 @@ Two 830-point breadboards: **board 1** holds the chips and LEDs, **board 2** bel
 - A CD4069UBE has the same pinout as the 74HC04 and works here at 5 V, but it drives the orange LED weakly; use 1 kΩ for that LED, or a 74HC04 if you have one.
 - Many breadboards have small tabs on their sides that clip two boards together. Clip board 2 under board 1 so the wires between them stay short.
 
-## Step 1. Prepare the breadboards and power rails
+## Step 1. Both breadboards · Prepare the breadboards and power rails
 
 Put board 2 directly below board 1, touching it. Join the top and bottom rails so 5 V and ground reach every part of the boards, then connect the 5 V supply to the bottom rails of board 2. Keep the supply switched off until step 8.
 
 ![Step 1](step-01.png)
 
-## Step 2. Place the three chips and the decoupling capacitors
+## Step 2. Breadboard 1 · Place the three chips and the decoupling capacitors
 
 All three chips go on board 1. Push each chip across the centre gap with its notch (the half-circle) on the LEFT, so pin 1 is bottom-left. Put one 0.1 µF capacitor (104) between the top + and − rails next to each chip.
 
 ![Step 2](step-02.png)
 
-## Step 3. Power every chip
+## Step 3. Breadboard 1 · Power every chip
 
 Each chip needs 5 V and ground. Red wires go to the + rail, black wires to the − rail.
 
 ![Step 3](step-03.png)
 
-## Step 4. Tie the fixed inputs high or low
+## Step 4. Breadboard 1 · Tie the fixed inputs high or low
 
 These adder and OR inputs never change. Carry-in and B3 go to 5 V, which turns the adder into a subtractor (money − price). A3 and the two inputs of the unused fourth OR gate go to ground.
 
 ![Step 4](step-04.png)
 
-## Step 5. Add the six switches with pull-down resistors
+## Step 5. Breadboard 2 · Add the six switches with pull-down resistors
 
 The switches go on board 2, the control panel: price on the left, money on the right. Each push button sits across the centre gap. One side gets 5 V; the other side is the switch output and gets a 10 kΩ resistor to ground, so it reads 0 when released and 1 when pressed.
 
 ![Step 5](step-05.png)
 
-## Step 6. Wire the money switches to the adder A inputs
+## Step 6. Breadboard 2 → 1 · Wire the money switches to the adder A inputs
 
 SW1, SW2 and SW3 are the coin bits worth 1, 2 and 4 units (5, 10 and 20). These wires run from board 2 up to board 1.
 
 ![Step 6](step-06.png)
 
-## Step 7. Wire the price switches through the inverter to the adder B inputs
+## Step 7. Breadboard 2 → 1 · Wire the price switches through the inverter to the adder B inputs
 
 SW4, SW5 and SW6 set the price bits 1, 2 and 4. The inverter flips each bit before the adder, so the adder computes money + (NOT price) + 1 = money − price.
 
 ![Step 7](step-07.png)
 
-## Step 8. Add the green Vend LED and test it
+## Step 8. Breadboard 1 · Add the green Vend LED and test it
 
 The adder's carry-out (pin 9) is 1 when money ≥ price. Long LED leg (+) goes to the resistor side. Now switch the power on and test: hold price and money buttons and check the green LED.
 
@@ -77,19 +77,19 @@ The adder's carry-out (pin 9) is 1 when money ≥ price. Long LED leg (+) goes t
 
 **Test now.** Hold SW4 + SW5 (price 3, Water). Green LED off with no money; hold SW1 + SW2 too (money 3) and it turns on. If it never lights, check the LED direction (long leg toward the resistor).
 
-## Step 9. Build the zero detector from the OR gates
+## Step 9. Breadboard 1 · Build the zero detector from the OR gates
 
 OR gate 1 and OR gate 2 combine the three difference bits. Their output (U3 pin 6) is 1 whenever money − price is not zero.
 
 ![Step 9](step-09.png)
 
-## Step 10. Feed the three spare inverters
+## Step 10. Breadboard 1 · Feed the three spare inverters
 
 The change logic uses the last three inverters of U1. This step wires their inputs: the zero detector (U3 pin 6), the adder carry-out (U2 pin 9) and OR gate 3 (U3 pin 8).
 
 ![Step 10](step-10.png)
 
-## Step 11. Connect the inverter outputs and add the orange Change LED
+## Step 11. Breadboard 1 · Connect the inverter outputs and add the orange Change LED
 
 Inverters 4 and 5 feed OR gate 3, and inverter 6 drives the Change LED. Together: Change = NOT( NOT(not zero) OR NOT(carry) ) = (difference not zero) AND (money ≥ price), so the orange LED lights only when money is more than the price.
 
