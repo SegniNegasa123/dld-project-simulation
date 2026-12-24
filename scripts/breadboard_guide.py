@@ -223,14 +223,18 @@ def setup(n):
           wire(ph("U2", 13, "b"), ph("U3", 5, "g"), PURPLE, "U2 pin 13 (S2) to U3 pin 5 (2B)")])
 
     c0, c1 = V["CHANGE"]
-    step("Finish the change logic and add the orange Change LED",
-         "Change = (difference not zero) AND (money ≥ price), built with the spare inverters and OR gate 3: "
-         "NOT( NOT(not zero) OR NOT(carry) ). The orange LED lights only when money is more than the price.",
+    step("Feed the three spare inverters",
+         "The change logic uses the last three inverters of U1. This step wires their inputs: the zero detector "
+         "(U3 pin 6), the adder carry-out (U2 pin 9) and OR gate 3 (U3 pin 8).",
          [wire(ph("U3", 6, "i"), ph("U1", 9, "b"), BROWN, "U3 pin 6 (2Y) to U1 pin 9 (4A)"),
-          wire(ph("U1", 8, "b"), ph("U3", 9, "b"), BROWN, "U1 pin 8 (4Y) to U3 pin 9 (3A)"),
           wire(ph("U2", 9, "d"), ph("U1", 11, "c"), ORANGE, "U2 pin 9 (carry out) to U1 pin 11 (5A)"),
+          wire(ph("U3", 8, "b"), ph("U1", 13, "c"), BROWN, "U3 pin 8 (3Y) to U1 pin 13 (6A)")])
+
+    step("Connect the inverter outputs and add the orange Change LED",
+         "Inverters 4 and 5 feed OR gate 3, and inverter 6 drives the Change LED. Together: Change = NOT( NOT(not zero) "
+         "OR NOT(carry) ) = (difference not zero) AND (money ≥ price), so the orange LED lights only when money is more than the price.",
+         [wire(ph("U1", 8, "b"), ph("U3", 9, "b"), BROWN, "U1 pin 8 (4Y) to U3 pin 9 (3A)"),
           wire(ph("U1", 10, "b"), ph("U3", 10, "c"), BROWN, "U1 pin 10 (5Y) to U3 pin 10 (3B)"),
-          wire(ph("U3", 8, "b"), ph("U1", 13, "c"), BROWN, "U3 pin 8 (3Y) to U1 pin 13 (6A)"),
           wire(ph("U1", 12, "b"), f"d{c0}", ORANGE, "U1 pin 12 (6Y) to the Change LED resistor"),
           dict(k="res", a=f"b{c0}", b=f"b{c1}", value="1k", label="R8 1 kΩ (330 Ω to 1 kΩ)"),
           dict(k="led", a=f"a{c1}", b=("TM", c1), color="#f59e0b",
