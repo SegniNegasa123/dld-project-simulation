@@ -1,9 +1,9 @@
 // ============================================================================
 //  Chip-level logic simulation engine (JavaScript)
-//  Evaluates the SAME netlist as the Verilog model (web/netlist.json is
+//  Evaluates the SAME netlist as the Verilog model (verify/js/netlist.json is
 //  generated from design/netlist.py). Each 74HC chip is a behavioural model
 //  identical to rtl/chips/hc_lib.v. Cross-checked cycle-for-cycle against the
-//  Verilog simulation trace by web/test_engine.js.
+//  Verilog simulation trace by verify/js/test_engine.js.
 //  Works in the browser (window.VendingEngine) and in Node (module.exports).
 // ============================================================================
 (function (root) {

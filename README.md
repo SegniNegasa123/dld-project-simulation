@@ -1,6 +1,7 @@
 # Automated Vending Machine Controller: chip-level simulation
 
-**[Open the live simulator](https://segninegasa123.github.io/dld-project-simulation/)**. It runs in any browser; nothing to install.
+**[Open the live 3D simulator](https://segninegasa123.github.io/dld-project-simulation/)** of the device we built: both breadboards,
+all nine chips and every wire at its real hole, simulated pin by pin. It runs in any browser; nothing to install.
 
 A coin-operated vending machine controller with change calculation, built from 20 standard 74HC chips.
 It takes 5, 10 and 20 coins, sells three products, returns exact change and tracks stock, using a 4-bit
@@ -22,7 +23,8 @@ caught, f_max 4.41 MHz, and the JavaScript and Logisim models match Verilog on e
 | `tb/tb_chips.v`, `tb/tb_system.v` | Chip unit tests; system testbench (directed, random, chaos, scoreboard, coverage) |
 | `formal/` | Yosys equivalence proof (k-induction) |
 | `logisim/vending.circ` | **Logisim Evolution 3.9 circuit**: `vending` is the interactive board, `testbench` replays the Verilog trace |
-| `web/index.html` | **Interactive simulator** (single file, open in any browser) |
+| `web/index.html` | **3D simulator of the built two-breadboard device** (single file, open in any browser); source in `web/src/`, circuit data from `scripts/export_board.py` |
+| `verify/js/` | JavaScript chip-level reference model of the 20-chip design, replays the Verilog trace |
 | `docs/design_report.md` | Design and verification report |
 | `docs/wiring_table.md`, `.csv` | Pin-by-pin wiring for the breadboard or a Proteus schematic, and the net list |
 | `docs/bom.csv` | Bill of materials |

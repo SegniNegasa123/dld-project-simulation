@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
-"""Assemble the single-file web simulator web/index.html.
-
-Inlines web/engine.js, web/machine.js, web/ui.js, web/netlist.json and a
-FACTS object parsed from the actual verification outputs (sim/, docs/), so the
-numbers shown on the page are always those of the last regression run."""
-import json
+"""Verification facts parsed from the actual regression outputs (sim/, docs/),
+so the numbers quoted in the generated documentation are always those of the
+last run of ./run_all.sh."""
 import os
 import re
 import sys
@@ -61,24 +58,3 @@ def facts():
                    for _, name, price, _ in N.PRODUCTS}
     return f
 
-
-def main():
-    src = rd("web", "index.src.html")
-    fx = facts()
-    parts = {
-        "/*@ENGINE*/": rd("web", "engine.js"),
-        "/*@MACHINE*/": rd("web", "machine.js"),
-        "/*@UI*/": rd("web", "ui.js"),
-        "/*@NETLIST*/": json.dumps(json.load(open(os.path.join(ROOT, "web", "netlist.json"))), separators=(",", ":")),
-        "/*@FACTS*/": json.dumps(fx, separators=(",", ":")),
-    }
-    for k, v in parts.items():
-        assert k in src, k
-        src = src.replace(k, v.replace("</script", "<\\/script"))
-    out = os.path.join(ROOT, "web", "index.html")
-    open(out, "w").write(src)
-    print(f"wrote {out}: {len(src) // 1024} KB, facts: {fx['system']}, sweep points {len(fx['sweep'])}")
-
-
-if __name__ == "__main__":
-    main()

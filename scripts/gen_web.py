@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export design/netlist.py as web/netlist.json for the JavaScript simulator."""
+"""Export design/netlist.py as verify/js/netlist.json for the JavaScript reference model."""
 import json
 import os
 import sys
@@ -23,7 +23,7 @@ def main():
         "leds": [dict(ref=r, net=n, colour=c, label=l) for r, n, c, l in N.LEDS],
         "devices": [dict(ref=r, net=n, device=d, label=l) for r, n, d, l in N.INPUT_DEVICES],
     }
-    path = os.path.join(ROOT, "web", "netlist.json")
+    path = os.path.join(ROOT, "verify", "js", "netlist.json")
     json.dump(data, open(path, "w"), indent=1)
     print(f"wrote {path}: {len(data['chips'])} chips, {len(nets)} nets")
 

@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "design"))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import netlist as N  # noqa: E402
-import build_web  # noqa: E402
+import facts as build_web  # noqa: E402
 
 DOCS = os.path.join(ROOT, "docs")
 fmt = "{:,}".format
@@ -295,7 +295,7 @@ every chip input stuck at 0 or 1, and every pair of adjacent input pins swapped.
 {score} % with {MU['holes']} real test holes. Mutation testing found one genuine design race in an earlier
 version, which led to the selection register U20 (test T15).
 
-**Independent simulators.** The JavaScript chip models used by the web simulator and the Logisim Evolution
+**Independent simulators.** The JavaScript chip models (`verify/js/`) and the Logisim Evolution
 circuit (16 chips from Logisim's own TTL library) both replay the Verilog input trace and match it on every
 recorded signal for {fmt(LG['cycles'])} cycles.
 
@@ -348,7 +348,8 @@ def write_readme(F):
     S, LG, JS, MU = F["system"], F["logisim"], F["js"], F["mutation"]
     txt = f"""# Automated Vending Machine Controller: chip-level simulation
 
-**[Open the live simulator](https://segninegasa123.github.io/dld-project-simulation/)**. It runs in any browser; nothing to install.
+**[Open the live 3D simulator](https://segninegasa123.github.io/dld-project-simulation/)** of the device we built: both breadboards,
+all nine chips and every wire at its real hole, simulated pin by pin. It runs in any browser; nothing to install.
 
 A coin-operated vending machine controller with change calculation, built from {F['chips']} standard 74HC chips.
 It takes 5, 10 and 20 coins, sells three products, returns exact change and tracks stock, using a 4-bit
@@ -370,7 +371,8 @@ caught, f_max {F['sta']['fmax']} MHz, and the JavaScript and Logisim models matc
 | `tb/tb_chips.v`, `tb/tb_system.v` | Chip unit tests; system testbench (directed, random, chaos, scoreboard, coverage) |
 | `formal/` | Yosys equivalence proof (k-induction) |
 | `logisim/vending.circ` | **Logisim Evolution 3.9 circuit**: `vending` is the interactive board, `testbench` replays the Verilog trace |
-| `web/index.html` | **Interactive simulator** (single file, open in any browser) |
+| `web/index.html` | **3D simulator of the built two-breadboard device** (single file, open in any browser); source in `web/src/`, circuit data from `scripts/export_board.py` |
+| `verify/js/` | JavaScript chip-level reference model of the 20-chip design, replays the Verilog trace |
 | `docs/design_report.md` | Design and verification report |
 | `docs/wiring_table.md`, `.csv` | Pin-by-pin wiring for the breadboard or a Proteus schematic, and the net list |
 | `docs/bom.csv` | Bill of materials |

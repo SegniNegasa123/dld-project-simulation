@@ -1,12 +1,12 @@
 // Cross-check: replay the Verilog simulation trace (sim/trace.txt) through the
 // JavaScript engine and compare every recorded signal on every clock cycle.
-// usage: node web/test_engine.js
+// usage: node verify/js/test_engine.js
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const { Engine } = require("./engine.js");
 
-const root = path.join(__dirname, "..");
+const root = path.join(__dirname, "..", "..");
 const N = JSON.parse(fs.readFileSync(path.join(__dirname, "netlist.json"), "utf8"));
 const lines = fs.readFileSync(path.join(root, "sim", "trace.txt"), "utf8").trim().split("\n");
 const IN = ["RESET_N", "BTN_INS", "BTN_BUY", "BTN_CAN", "K5", "K10", "K20", "SEL1", "SEL0"];

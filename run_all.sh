@@ -55,7 +55,7 @@ step "8. Waveform diagrams"
 python3 scripts/waves.py | wc -l | xargs echo "PNG timing diagrams:"
 
 step "9. JavaScript engine vs Verilog cross-check"
-node web/test_engine.js
+node verify/js/test_engine.js
 
 step "10. Logisim Evolution circuit + headless replay of the Verilog trace"
 python3 scripts/gen_logisim.py
@@ -69,6 +69,8 @@ fi
 step "11. Documentation (wiring table, BOM, design report, README)"
 python3 scripts/gen_docs.py
 
-step "12. Build web simulator"
-python3 scripts/build_web.py
+step "12. 3D simulator of the two-breadboard build"
+python3 scripts/export_board.py
+(cd web && npm ci --no-audit --no-fund --silent && npm run build --silent)
+node web/test_board.js
 echo; echo "ALL DONE"

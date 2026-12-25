@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VendLogic · vending machine controller on two breadboards</title>
+<meta name="description" content="A 3D model of a vending machine controller built from nine logic chips on two breadboards. Press the buttons and watch the real circuit decide, pin by pin.">
+<meta name="theme-color" content="#f4efe6">
+<style>/*@CSS*/</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="VendLogic home">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="word">VendLogic</span>
+  </a>
+  <p class="tag">A vending machine controller made of nine logic chips, wired on two breadboards.</p>
+  <nav class="links">
+    <a href="https://github.com/SegniNegasa123/dld-project-simulation/tree/main/docs/breadboard-complete">Build guide</a>
+    <a href="https://github.com/SegniNegasa123/dld-project-simulation">Source</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="stage" id="stage" aria-label="3D view of the two breadboards">
+    <canvas id="view"></canvas>
+    <div class="tip" id="tip" role="status" hidden></div>
+    <div class="views" role="group" aria-label="Camera">
+      <button data-view="all" class="on">Both boards</button>
+      <button data-view="b1">Board 1</button>
+      <button data-view="b2">Board 2</button>
+      <button data-view="top">Top</button>
+    </div>
+    <div class="legend" id="legend" hidden>
+      <span><i class="lv hi"></i>1 (5 V)</span><span><i class="lv lo"></i>0 (0 V)</span><span><i class="lv nc"></i>not connected</span>
+    </div>
+    <p class="hint">Drag to turn · scroll or pinch to zoom · hover any part · click a button cap to press it</p>
+    <div class="loading" id="loading">Placing parts…</div>
+  </section>
+
+  <aside class="panel">
+    <div class="card power">
+      <div>
+        <h2>Power</h2>
+        <p class="sub" id="powerText">5 V on · memory cleared</p>
+      </div>
+      <button class="switch on" id="power" role="switch" aria-checked="true" aria-label="Power"><span></span></button>
+    </div>
+
+    <div class="card">
+      <h2>Customer</h2>
+      <div class="pad">
+        <button class="key item" data-sw="SW1"><b>Water</b><small>15 birr</small><kbd>W</kbd></button>
+        <button class="key item" data-sw="SW2"><b>Juice</b><small>25 birr</small><kbd>J</kbd></button>
+        <button class="key item" data-sw="SW3"><b>Biscuit</b><small>30 birr</small><kbd>B</kbd></button>
+        <button class="key coin" data-sw="SW4"><b>5</b><small>birr coin</small><kbd>1</kbd></button>
+        <button class="key coin" data-sw="SW5"><b>10</b><small>birr coin</small><kbd>2</kbd></button>
+        <button class="key coin" data-sw="SW6"><b>20</b><small>birr coin</small><kbd>3</kbd></button>
+        <button class="key cancel" data-sw="SW7"><b>Cancel</b><small>clear coins and item</small><kbd>C</kbd></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>What the board shows</h2>
+      <ul class="leds" id="leds">
+        <li data-led="POWER"><i></i>Power</li>
+        <li data-led="VEND"><i></i>Vend</li>
+        <li data-led="CHANGE"><i></i>Change</li>
+        <li data-led="5"><i></i>5</li>
+        <li data-led="10"><i></i>10</li>
+        <li data-led="20"><i></i>20</li>
+      </ul>
+      <p class="say" id="say">Choose an item.</p>
+      <dl class="facts">
+        <div><dt>Credit</dt><dd id="credit">0 birr</dd></div>
+        <div><dt>Item</dt><dd id="item">none</dd></div>
+      </dl>
+      <p class="math" id="math"></p>
+    </div>
+
+    <div class="card">
+      <label class="row">
+        <span><h2>Logic levels</h2><span class="sub">Colour every wire by its voltage</span></span>
+        <input type="checkbox" id="levels">
+      </label>
+    </div>
+
+    <details class="card build">
+      <summary><h2>Build guide</h2><span class="sub" id="stepNo">Step 21 of 21</span></summary>
+      <input type="range" id="step" min="0" max="21" value="21" aria-label="Build step">
+      <p class="stitle" id="stepTitle"></p>
+      <p class="stext" id="stepText"></p>
+    </details>
+
+    <p class="foot">Same parts, holes and wires as the printed build guide. The simulator runs the real circuit pin by pin and is checked against the Python model of the board.</p>
+  </aside>
+</main>
+<script>/*@JS*/</script>
+</body>
+</html>

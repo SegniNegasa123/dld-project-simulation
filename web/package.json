@@ -1,0 +1,13 @@
+{
+  "name": "vendlogic-3d-simulator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test_board.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "three": "^0.171.0"
+  }
+}

@@ -220,7 +220,7 @@ every chip input stuck at 0 or 1, and every pair of adjacent input pins swapped.
 100 % with 0 real test holes. Mutation testing found one genuine design race in an earlier
 version, which led to the selection register U20 (test T15).
 
-**Independent simulators.** The JavaScript chip models used by the web simulator and the Logisim Evolution
+**Independent simulators.** The JavaScript chip models (`verify/js/`) and the Logisim Evolution
 circuit (16 chips from Logisim's own TTL library) both replay the Verilog input trace and match it on every
 recorded signal for 30,000 cycles.
 
