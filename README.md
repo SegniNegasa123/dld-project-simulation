@@ -27,6 +27,7 @@ caught, f_max 4.41 MHz, and the JavaScript and Logisim models match Verilog on e
 | `docs/wiring_table.md`, `.csv` | Pin-by-pin wiring for the breadboard or a Proteus schematic, and the net list |
 | `docs/bom.csv` | Bill of materials |
 | `docs/breadboard-ls283/` | **Breadboard build for the team kit:** two SN74LS283N chips on two breadboards, VEND and CHANGE LEDs, 10 illustrated steps, electrically checked |
+| `docs/breadboard-complete/` | **Complete breadboard build (team kit + a few parts):** coin and item memory, CANCEL, VEND, CHANGE and change-amount LEDs on two breadboards, 21 illustrated steps, electrically and logically checked |
 | `docs/breadboard/` | **Breadboard build guide** for the 3-chip 74HC version (74HC04, 74HC283, 74HC32): 11 illustrated steps, wiring checked by simulation |
 | `docs/breadboard-2boards/` | The same build on **two breadboards**: chips and LEDs on board 1, switch panel on board 2 |
 | `docs/timing_report.md`, `docs/mutation_report.md` | Static timing analysis; mutation testing |

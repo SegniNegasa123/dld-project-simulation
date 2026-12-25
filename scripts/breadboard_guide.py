@@ -421,19 +421,19 @@ def board_svg(b):
         s.append(f'<text x="{x(c)}" y="{o + Y["a"] - 16}" text-anchor="middle" class="cn">{c}</text>')
         s.append(f'<text x="{x(c)}" y="{o + Y["j"] + 24}" text-anchor="middle" class="cn">{c}</text>')
     if V["NB"] > 1:
-        sub = {1: "chips and LEDs", 2: "switch panel"}[b]
+        sub = V.get("SUB", {1: "chips and LEDs", 2: "switch panel"})[b]
         active = b in V.get("_where", ())
         if active:
             s.append(f'<rect x="{X0 - 60}" y="{o - 6}" width="{(NCOL - 1) * P + 120}" height="{BOARD_H + 12}" rx="14" '
                      f'fill="none" stroke="#1f6fe0" stroke-width="5"/>')
         ty = o - 14
         # board 1's heading sits top-left; board 2's sits right of the wires that cross the gap
-        hx = X0 - 54 if b == 1 else x(44)
+        hx = X0 - 54 if b == 1 or V.get("H2LEFT") else x(44)
         s.append(f'<text x="{hx}" y="{ty}" class="bh">BREADBOARD {b}</text>')
         px = hx + 222
         if b == 1:
             s.append(f'<text x="{hx + 222}" y="{ty}" class="bs">{sub}</text>')
-            px = hx + 354
+            px = hx + max(354, 222 + round(len(sub) * 9.2))
         if active:
             s.append(f'<rect x="{px}" y="{ty - 20}" width="150" height="27" rx="13.5" fill="#1f6fe0"/>'
                      f'<text x="{px + 75}" y="{ty - 1}" text-anchor="middle" class="bw">WORK HERE</text>')
@@ -443,17 +443,19 @@ def board_svg(b):
 def chip_svg(ref):
     n, part = PARTS[ref]
     c0 = V["CHIPCOL"][ref]
+    cb = V.get("CHIPBOARD", {}).get(ref, 1)
+    sfx = f"@{cb}" if cb > 1 else ""
     x1, x2 = x(c0) - 11, x(c0 + n // 2 - 1) + 11
-    y1, y2 = boff(1) + Y["e"] - 8, boff(1) + Y["f"] + 8
+    y1, y2 = boff(cb) + Y["e"] - 8, boff(cb) + Y["f"] + 8
     s = []
     for p in range(1, n + 1):
-        hx, hy = hole(pin_hole(ref, p, "e" if p > n // 2 else "f"))
+        hx, hy = hole(pin_hole(ref, p, "e" if p > n // 2 else "f") + sfx)
         s.append(f'<rect x="{hx - 4}" y="{hy - 6}" width="8" height="12" fill="#b9bcc2" stroke="#8d9096"/>')
     s.append(f'<rect x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" rx="3" fill="#25272b"/>')
     s.append(f'<path d="M{x1} {(y1 + y2) / 2 - 8}a8 8 0 0 1 0 16" fill="#55585e"/>')
     s.append(f'<circle cx="{x1 + 9}" cy="{y2 - 9}" r="3" fill="#55585e"/>')
     for p in range(1, n + 1):
-        hx, _ = hole(pin_hole(ref, p, "e" if p > n // 2 else "f"))
+        hx, _ = hole(pin_hole(ref, p, "e" if p > n // 2 else "f") + sfx)
         s.append(f'<text x="{hx}" y="{y2 - 6 if p <= n // 2 else y1 + 14}" text-anchor="middle" class="pn">{p}</text>')
     s.append(f'<text x="{(x1 + x2) / 2}" y="{(y1 + y2) / 2 + 5}" text-anchor="middle" class="cl">{ref} {part}</text>')
     return "".join(s)
