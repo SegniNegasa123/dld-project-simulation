@@ -2,6 +2,8 @@
 
 Step-by-step wiring for the breadboard version of the vending machine controller: a 74HC04 (or CD4069UBE) inverter, a 74HC283 adder and a 74HC32 OR gate, six switches and two LEDs. Every picture is drawn from one wiring list, and that list is checked by simulating the finished board for all 64 switch combinations.
 
+> **This guide needs 74HC chips (74HC283, 74HC04, 74HC32).** It does not work with an SN74LS283N. For the LS kit, use [`../breadboard-ls283/`](../breadboard-ls283/README.md).
+
 A two-board version (chips on one board, switches on another) is in [`../breadboard-2boards/`](../breadboard-2boards/README.md).
 
 ## What the circuit does
