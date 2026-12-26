@@ -320,3 +320,17 @@ canvas.addEventListener("pointercancel", release);
 sim.setPower(true);
 setStep(data.steps.length);
 requestAnimationFrame(() => { $("loading").remove(); });
+
+// small scripting hook, used to take the poster pictures
+window.vendlogic = {
+  view(p, t) { tween = null; camera.position.set(...p); controls.target.set(...t); controls.update(); dirty = true; },
+  inside(v) {
+    inside = v; anims = []; tween = null;
+    cab.door.rotation.y = v ? -1.9 : 0; cab.setOpacity(v ? 0 : 1);
+    $("inside").textContent = v ? "Back to the machine" : "Look inside"; $("inside").classList.toggle("back", v);
+    dirty = true;
+  },
+  press(name, down) { press(name, down); },
+  levels(v) { $("levels").checked = v; $("levels").dispatchEvent(new Event("change")); },
+  state() { const r = sim.result; return { lit: r.lit, say: $("say").textContent }; },
+};
