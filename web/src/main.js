@@ -4,6 +4,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import data from "../board.json";
 import { BoardSim, pinName } from "./engine.js";
 import { buildScene, COLORS, BOARD_Z, PITCH, colX } from "./scene.js";
+import { buildCabinet } from "./cabinet.js";
 
 const $ = id => document.getElementById(id);
 const sim = new BoardSim(data);
@@ -31,10 +32,10 @@ scene.environmentIntensity = 0.45;
 
 scene.add(new THREE.HemisphereLight(0xfff6e8, 0x1d4448, 0.9));
 const sun = new THREE.DirectionalLight(0xfff3e2, 2.1);
-sun.position.set(-90, 240, 130);
+sun.position.set(-270, 720, 390);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 120, bottom: -120, near: 50, far: 600 });
+Object.assign(sun.shadow.camera, { left: -360, right: 360, top: 420, bottom: -300, near: 200, far: 1700 });
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.25;
 scene.add(sun);
@@ -51,13 +52,16 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.zoomToCursor = true;
 controls.minDistance = 40;
-controls.maxDistance = 700;
+controls.maxDistance = 1900;
 controls.maxPolarAngle = Math.PI * 0.46;
 
 const world = buildScene(data, renderer);
 scene.add(world.root);
+const cab = buildCabinet(renderer);
+scene.add(cab.root);
 
 const VIEWS = {
+  machine: { t: [0, 315, 0], p: [330, 485, 1400] },
   all: { t: [0, 0, 4], p: [0, 212, 192] },
   b1: { t: [0, 0, BOARD_Z[1]], p: [0, 150, BOARD_Z[1] + 92] },
   b2: { t: [0, 0, BOARD_Z[2]], p: [0, 150, BOARD_Z[2] + 92] },
@@ -67,15 +71,44 @@ let tween = null, dirty = true;
 function viewFor(name) {
   const v = VIEWS[name], t = new THREE.Vector3(...v.t), p = new THREE.Vector3(...v.p);
   const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-  const want = name === "all" || name === "top" ? 1.5 : 1.75;
+  const want = name === "machine" ? 0.95 : name === "all" || name === "top" ? 1.5 : 1.75;
   if (aspect < want) p.sub(t).multiplyScalar(want / aspect).add(t);
   return { t, p };
 }
-function go(name, instant = false) {
+function fly(name, dur, delay = 0) {
   const to = viewFor(name);
-  if (instant) { camera.position.copy(to.p); controls.target.copy(to.t); dirty = true; return; }
-  tween = { from: { p: camera.position.clone(), t: controls.target.clone() }, to, start: performance.now(), dur: 750 };
+  tween = { from: null, to, start: performance.now() + delay, dur };
+}
+// the machine and the way inside: the door swings open, the cabinet fades away and
+// the camera flies down to the breadboards (and back again)
+let inside = false, anims = [];
+const ease = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+function animate(dur, fn, delay = 0) { anims.push({ start: performance.now() + delay, dur, fn }); dirty = true; }
+function setInside(v, view = "all") {
+  if (v === inside) return;
+  inside = v;
+  anims = [];
+  const btn = $("inside");
+  btn.textContent = v ? "Back to the machine" : "Look inside";
+  btn.classList.toggle("back", v);
+  const a0 = cab.door.rotation.y;
+  if (v) {
+    animate(800, e => { cab.door.rotation.y = a0 + (-1.9 - a0) * e; });
+    animate(700, e => cab.setOpacity(1 - e), 550);
+    fly(view, 1500, 250);
+  } else {
+    animate(700, e => cab.setOpacity(Math.max(0.002, e)), 250);
+    animate(800, e => { cab.door.rotation.y = a0 * (1 - e); }, 800);
+    fly("machine", 1400);
+  }
+  document.querySelectorAll(".views button").forEach(b => b.classList.toggle("on", b.dataset.view === (v ? view : "machine")));
+}
+function go(name, instant = false) {
   document.querySelectorAll(".views button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  if (instant) { const to = viewFor(name); camera.position.copy(to.p); controls.target.copy(to.t); dirty = true; return; }
+  if (name === "machine") { if (inside) setInside(false); else fly("machine", 750); return; }
+  if (!inside) { setInside(true, name); return; }
+  fly(name, 750);
 }
 
 function resize() {
@@ -87,12 +120,21 @@ function resize() {
 }
 new ResizeObserver(resize).observe(stage);
 resize();
-go("all", true);
+go("machine", true);
 controls.addEventListener("change", () => { dirty = true; });
 
 renderer.setAnimationLoop(now => {
-  if (tween) {
-    const k = Math.min(1, (now - tween.start) / tween.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  anims = anims.filter(a => {
+    const k = Math.max(0, Math.min(1, (now - a.start) / a.dur));
+    if (now >= a.start) a.fn(ease(k));
+    return k < 1;
+  });
+  if (anims.length) dirty = true;
+  if (cab.tick(now)) dirty = true;
+  if (tween && now < tween.start) dirty = true;
+  if (tween && now >= tween.start) {
+    tween.from ||= { p: camera.position.clone(), t: controls.target.clone() };
+    const k = Math.min(1, (now - tween.start) / tween.dur), e = ease(k);
     camera.position.lerpVectors(tween.from.p, tween.to.p, e);
     controls.target.lerpVectors(tween.from.t, tween.to.t, e);
     if (k === 1) tween = null;
@@ -151,6 +193,13 @@ function panel(r) {
     else say = `${name} costs ${p * 5} birr. Insert ${(p - m) * 5} birr more.`;
   }
   $("say").textContent = say;
+  let line3;
+  if (chosen.length > 1) line3 = "PRESS CANCEL";
+  else if (!chosen.length) line3 = m ? "SELECT ITEM" : "INSERT COINS";
+  else if (r.lit.VEND) line3 = m > ITEMS[chosen[0]][1] ? `CHANGE ${(m - ITEMS[chosen[0]][1]) * 5} BIRR` : "THANK YOU";
+  else line3 = `ADD ${(ITEMS[chosen[0]][1] - m) * 5} BIRR`;
+  cab.update(r.lit, r.live, sim.pressed, [`CREDIT ${m * 5} BIRR`, chosen.length === 1 ? `${ITEMS[chosen[0]][0].toUpperCase()} ${ITEMS[chosen[0]][1] * 5}` : "-- ----", line3],
+    r.live && r.lit.VEND && chosen.length === 1 ? chosen[0] : null);
   const nb = (on("SW3") ? 1 : 0) + (on("SW2") ? 2 : 0) + (on("SW1") ? 4 : 0) + (chosen.length ? 8 : 0);
   const t8 = m + nb + 1, t9 = m + nb;
   $("math").innerHTML = r.live
@@ -183,6 +232,7 @@ window.addEventListener("keyup", e => {
   const sw = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (sw) press(sw, false);
 });
+$("inside").addEventListener("click", () => setInside(!inside));
 $("power").addEventListener("click", () => { sim.setPower(!sim.powered); refresh(); });
 $("levels").addEventListener("change", e => { showLevels = e.target.checked; $("legend").hidden = !showLevels; refresh(); });
 document.querySelectorAll(".views button").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
@@ -204,7 +254,7 @@ function hit(e) {
   const rc = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hits = ray.intersectObjects(world.pick.filter(o => o.parent && visible(o)), false);
+  const hits = ray.intersectObjects([...world.pick, ...cab.pick].filter(o => o.parent && visible(o)), false);
   return hits[0] || null;
 }
 function visible(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
@@ -225,6 +275,7 @@ function describe(h) {
   if (u.kind === "led") return `<b>${u.name} LED · ${r.lit[u.name] ? "on" : "off"}</b>${u.info.label}`;
   if (u.kind === "button") return `<b>${u.name} · ${data.buttons[u.name].label}</b>Press and hold to push the button`;
   if (u.kind === "supply") return `<b>5 V supply</b>Click to switch ${sim.powered ? "off" : "on"}`;
+  if (u.kind === "door") return "<b>Look inside</b>Open the machine and see the two breadboards";
   return "";
 }
 function hover() {
@@ -234,7 +285,9 @@ function hover() {
   const h = e && hit(e);
   canvas.classList.toggle("press", !!h && ["button", "supply"].includes(h.object.userData.kind));
   if (!h) { tip.hidden = true; return; }
-  tip.innerHTML = describe(h);
+  const html = describe(h);
+  if (!html) { tip.hidden = true; return; }
+  tip.innerHTML = html;
   tip.hidden = false;
   const rc = stage.getBoundingClientRect();
   const x = e.clientX - rc.left + 16, y = e.clientY - rc.top + 16;
@@ -252,6 +305,8 @@ canvas.addEventListener("pointerdown", e => {
     controls.enabled = false;
     canvas.setPointerCapture(e.pointerId);
     press(held, true);
+  } else if (u.kind === "door") {
+    setInside(true);
   } else if (u.kind === "supply") {
     sim.setPower(!sim.powered);
     refresh();

@@ -26,7 +26,8 @@
     <canvas id="view"></canvas>
     <div class="tip" id="tip" role="status" hidden></div>
     <div class="views" role="group" aria-label="Camera">
-      <button data-view="all" class="on">Both boards</button>
+      <button data-view="machine" class="on">Machine</button>
+      <button data-view="all">Both boards</button>
       <button data-view="b1">Board 1</button>
       <button data-view="b2">Board 2</button>
       <button data-view="top">Top</button>
@@ -34,6 +35,7 @@
     <div class="legend" id="legend" hidden>
       <span><i class="lv hi"></i>1 (5 V)</span><span><i class="lv lo"></i>0 (0 V)</span><span><i class="lv nc"></i>not connected</span>
     </div>
+    <button class="inside" id="inside">Look inside</button>
     <p class="hint">Drag to turn · scroll or pinch to zoom · hover any part · click a button cap to press it</p>
     <div class="loading" id="loading">Placing parts…</div>
   </section>
